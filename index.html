@@ -130,6 +130,94 @@ h1,h2,h3,.disp{
 
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 
+/* ---------- the threshold: one deliberate tap, which iOS trusts ---------- */
+#threshold{
+  position:fixed;inset:0;z-index:50;
+  background:
+    radial-gradient(120% 62% at 50% 34%,rgba(194,69,60,.13),transparent 60%),
+    radial-gradient(130% 70% at 50% -10%,rgba(232,178,58,.09),transparent 62%),
+    linear-gradient(180deg,#0A0D18 0%,#0B0F1C 55%,#070A12 100%);
+  display:flex;align-items:center;justify-content:center;padding:var(--s5);
+}
+#threshold[hidden]{display:none!important}
+#threshold.opening{animation:thGo .46s var(--ease-io) .28s forwards}
+@keyframes thGo{to{opacity:0;transform:scale(1.07);visibility:hidden}}
+
+.th-inner{width:100%;max-width:360px;text-align:center}
+.th-title{font-size:clamp(28px,8.8vw,36px);line-height:1.06;margin-top:var(--s3)}
+.th-title em{display:block;font-family:"IM Fell English",Georgia,serif;font-style:italic;
+  font-size:.58em;color:var(--gold);margin-top:var(--s2)}
+
+#sealBtn{
+  position:relative;display:block;margin:var(--s7) auto var(--s5);
+  width:132px;height:132px;border-radius:50%;
+  transition:transform .15s var(--ease-out);
+}
+#sealBtn:active{transform:scale(.95);transition-duration:.09s}
+#sealBtn:focus-visible{outline:2px solid var(--gold-hot);outline-offset:8px}
+#sealBtn .wax{
+  position:absolute;inset:0;display:grid;place-items:center;color:#4C0F0A;
+  border-radius:45% 55% 52% 48%/54% 46% 55% 46%;   /* poured, not stamped out */
+  background:
+    radial-gradient(circle at 50% 50%,rgba(0,0,0,.26) 0 29%,rgba(0,0,0,0) 31%),
+    radial-gradient(circle at 39% 30%,#BE4238 0%,#A3302A 40%,#86271F 68%,#58130C 100%);
+  box-shadow:
+    0 1px 1px rgba(255,196,186,.3) inset,
+    0 -8px 18px rgba(0,0,0,.5) inset,
+    0 0 0 1px rgba(255,170,160,.09) inset,
+    0 16px 34px -14px rgba(120,32,26,.95),
+    0 0 44px -8px rgba(174,56,48,.38);
+}
+#sealBtn .wax::after{            /* the rim the stamp pushes up */
+  content:"";position:absolute;inset:11px;border-radius:inherit;
+  box-shadow:0 1px 0 rgba(255,186,176,.16) inset,0 -1px 0 rgba(0,0,0,.4) inset;
+}
+#sealBtn .wax svg{
+  position:relative;width:56px;height:56px;
+  filter:drop-shadow(0 -1px 0 rgba(255,184,172,.34)) drop-shadow(0 1.5px 1px rgba(0,0,0,.5));
+}
+#sealBtn .ring{
+  position:absolute;inset:0;border-radius:50%;border:2px solid var(--gold-hot);
+  opacity:0;pointer-events:none;
+}
+@media (prefers-reduced-motion:no-preference){
+  #sealBtn .wax{animation:breathe 2.9s var(--ease-io) infinite alternate}
+  #threshold .th-inner>*{opacity:0;animation:riseIn .42s var(--ease-out) forwards}
+  #threshold .eyebrow{animation-delay:.06s}
+  #threshold .th-title{animation-delay:.12s}
+  #threshold #sealBtn{animation-delay:.2s}
+  #threshold .th-spell{animation-delay:.3s}
+  #threshold .th-note{animation-delay:.38s}
+  #threshold .th-silent{animation-delay:.46s}
+}
+@keyframes breathe{
+  from{transform:scale(1);   box-shadow:0 2px 2px rgba(255,255,255,.22) inset,0 -5px 14px rgba(0,0,0,.45) inset,0 16px 34px -14px rgba(142,43,36,.9),0 0 34px -10px rgba(194,69,60,.35)}
+  to  {transform:scale(1.035);box-shadow:0 2px 2px rgba(255,255,255,.22) inset,0 -5px 14px rgba(0,0,0,.45) inset,0 18px 38px -14px rgba(142,43,36,1),0 0 56px 0px rgba(194,69,60,.52)}
+}
+.breaking .wax{animation:crack .4s var(--ease-out) forwards!important}
+@keyframes crack{
+  0%{transform:scale(1)}
+  22%{transform:scale(1.17) rotate(-3deg)}
+  100%{transform:scale(.12) rotate(9deg);opacity:0}
+}
+.breaking .ring{animation:shock .72s var(--ease-out) forwards}
+@keyframes shock{
+  0%{opacity:.95;transform:scale(.3);border-width:3px}
+  100%{opacity:0;transform:scale(11);border-width:.5px}
+}
+.th-spell{
+  font-family:"IM Fell English SC",Georgia,serif;font-size:25px;letter-spacing:.1em;
+  color:var(--gold-hot);margin:0;text-shadow:0 0 30px rgba(255,217,121,.3);
+}
+.th-note{color:var(--mute);font-size:14px;line-height:1.5;margin:var(--s3) 0 0}
+.th-silent{
+  margin-top:var(--s6);padding:10px 14px;min-height:44px;
+  font-family:"Courier Prime",monospace;font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;
+  color:#616780;text-decoration:underline;text-decoration-color:rgba(232,178,58,.26);text-underline-offset:5px;
+  transition:color .2s var(--ease-out);
+}
+.th-silent:active{color:var(--gold-dim)}
+
 /* ---------- the ceremony gate ---------- */
 #gate{
   position:fixed;inset:0;z-index:40;
@@ -556,6 +644,29 @@ footer .who-am-i button{font-family:"Courier Prime",monospace;font-size:10.5px;l
 </style>
 
 <div id="sky" aria-hidden="true"><canvas id="stars"></canvas></div>
+
+<!-- =============== THRESHOLD =============== -->
+<div id="threshold" role="dialog" aria-modal="true" aria-labelledby="thTitle">
+  <div class="th-inner">
+    <p class="eyebrow">Pli cacheté &middot; à n'ouvrir devant aucun moldu</p>
+    <h1 class="th-title" id="thTitle">Une lettre<em>vous attend</em></h1>
+
+    <button id="sealBtn" type="button" aria-label="Alohomora : briser le sceau, ouvrir la lettre et activer la musique">
+      <span class="ring" aria-hidden="true"></span>
+      <span class="wax" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none">
+          <path d="M24 3 42 10v15c0 11-7.6 17.8-18 20C13.6 42.8 6 36 6 25V10L24 3Z" stroke="currentColor" stroke-width="2.2"/>
+          <path d="M24 9v30M9 16h30M9 28h30" stroke="currentColor" stroke-width="1.3" opacity=".55"/>
+          <circle cx="24" cy="22" r="4.6" stroke="currentColor" stroke-width="1.8"/>
+        </svg>
+      </span>
+    </button>
+
+    <p class="th-spell">Alohomora</p>
+    <p class="th-note">Touchez le sceau pour briser la cire<br>et réveiller la musique.</p>
+    <button class="th-silent" id="silentEnter" type="button">entrer sans le son</button>
+  </div>
+</div>
 
 <!-- =============== CEREMONY =============== -->
 <div id="gate" role="dialog" aria-modal="true" aria-labelledby="gt">
@@ -1141,6 +1252,12 @@ var Audio_ = (function(){
       if(!ctx || !playing) return;
       bell(ctx.currentTime, 93 + Math.floor(Math.random()*5), 0.18, 0.016, sfxGain);
     },
+    unseal:function(){
+      if(!init()) return; resume();
+      var t = ctx.currentTime;
+      low(t, 40, 2.6, 0.12);
+      [76,83,88,91].forEach(function(m,i){ bell(t + i*0.065, m, 2.1, 0.13, sfxGain); });
+    },
     reveal:function(){
       if(!init()) return; resume();
       var t = ctx.currentTime;
@@ -1391,6 +1508,65 @@ function burst(color, hot){
     requestAnimationFrame(step);
   })(t0);
 }
+
+/* ============================================================
+   7b. THE THRESHOLD
+   iOS will not make a sound until someone deliberately asks for it.
+   So we ask, once, and make the asking the nicest part of the page.
+   ============================================================ */
+var threshold = $("#threshold"), sealBtn = $("#sealBtn"), opened = false;
+
+function afterThreshold(){
+  if(!$("#gate").hidden){
+    var first = $("#picks .pick");
+    if(first) try{ first.focus({ preventScroll:true }); }catch(e){}
+  }
+}
+
+function openLetter(withSound){
+  if(opened) return;
+  opened = true;
+
+  /* Everything audio-related happens synchronously inside this gesture,
+     which is the only moment iOS will accept it. */
+  Audio_.unlock();
+  setMusic(!!withSound, true);
+  if(withSound) Audio_.unseal();
+
+  if(REDUCED){
+    threshold.hidden = true;
+    afterThreshold();
+    return;
+  }
+
+  sealBtn.classList.add("breaking");
+
+  var r  = sealBtn.getBoundingClientRect();
+  var cx = r.left + r.width/2, cy = r.top + r.height/2;
+  var WAX = ["#D5564A","#B23A31","#8E2B24","#E8B23A","#FFD979","#FFF3D6"];
+  for(var i=0;i<32;i++){
+    var ang = (i/32)*6.2832 + Math.random()*0.5;
+    var dist = 46 + Math.random()*130;
+    var sp = document.createElement("span");
+    sp.className = "spark";
+    sp.style.left = cx+"px"; sp.style.top = cy+"px";
+    sp.style.background = "radial-gradient(circle,"+WAX[i%WAX.length]+" 0%,rgba(0,0,0,0) 72%)";
+    document.body.appendChild(sp);
+    (function(el, a, d){
+      var an = el.animate(
+        [{ transform:"translate(0,0) scale(1.5)", opacity:1 },
+         { transform:"translate("+(Math.cos(a)*d)+"px,"+(Math.sin(a)*d + 52)+"px) scale(.2)", opacity:0 }],
+        { duration: 760 + Math.random()*340, easing:"cubic-bezier(.17,.67,.3,1)", fill:"forwards" });
+      an.onfinish = function(){ el.remove(); };
+    })(sp, ang, dist);
+  }
+
+  threshold.classList.add("opening");
+  setTimeout(function(){ threshold.hidden = true; afterThreshold(); }, 780);
+}
+
+sealBtn.addEventListener("click", function(){ openLetter(true); });
+$("#silentEnter").addEventListener("click", function(){ openLetter(false); });
 
 /* ============================================================
    8. THE CEREMONY
@@ -1864,7 +2040,6 @@ renderPortraits(); renderDates(); renderLang(); renderFeast(); renderCup(); rend
     if(h) paintHouse(h);
     gate.hidden = true;
     showDoc();
-    autoplay();
   }
 })();
 
