@@ -1,0 +1,1707 @@
+<title>Choixpeau &amp; Chocogrenouilles</title>
+<link rel="artifact-thumbnail" href="thumb.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=IM+Fell+English:ital@0;1&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Courier+Prime:wght@400;700&display=swap">
+<style>
+/* ============================================================
+   CHOIXPEAU & CHOCOGRENOUILLES
+   Single committed theme: the enchanted ceiling at night.
+   ============================================================ */
+:root{
+  --ink:#0A0D18;
+  --ink-raise:#111728;
+  --ink-card:#161D31;
+  --ink-sunk:#070A12;
+  --line:rgba(232,178,58,.16);
+  --line-strong:rgba(232,178,58,.34);
+  --gold:#E8B23A;
+  --gold-hot:#FFD979;
+  --gold-dim:#8E6D26;
+  --parch:#E7DEC9;
+  --parch-soft:#CFC5AE;
+  --mute:#9196AD;
+  --ok:#62C08C;
+  --maybe:#E8B23A;
+  --nope:#CE6159;
+
+  /* overridden once sorted */
+  --house:#E8B23A;
+  --house-hot:#FFD979;
+  --house-deep:#3A2E12;
+
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s7:48px; --s8:64px;
+  --r-s:3px; --r-m:6px; --r-l:10px;
+
+  --ease-out:cubic-bezier(.23,1,.32,1);
+  --ease-io:cubic-bezier(.77,0,.175,1);
+  --ease-sheet:cubic-bezier(.32,.72,0,1);
+
+  --wrap:460px;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+
+html{-webkit-text-size-adjust:100%}
+
+body{
+  margin:0;
+  background:var(--ink);
+  color:var(--parch);
+  font-family:"Alegreya Sans","Avenir Next",system-ui,sans-serif;
+  font-size:16.5px;
+  line-height:1.6;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* the ceiling: stars + a slow vignette of candlelight */
+#sky{position:fixed;inset:0;z-index:0;pointer-events:none}
+#stars{position:absolute;inset:0;width:100%;height:100%;opacity:.85}
+.glow{
+  position:absolute;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(232,178,58,.17) 0%,rgba(232,178,58,.05) 42%,transparent 70%);
+}
+
+/* floating candles */
+.candle{position:absolute;width:12px;z-index:0;pointer-events:none;will-change:transform}
+.candle .stick{
+  width:5px;height:34px;margin:0 auto;border-radius:2px 2px 1px 1px;
+  background:linear-gradient(180deg,#F2E7CF,#CBBD9E 60%,#8C8169);
+  box-shadow:0 0 10px rgba(255,217,121,.2);
+}
+.candle .wick{width:1px;height:4px;margin:0 auto;background:#3A3024}
+.candle .flame{
+  width:9px;height:15px;margin:0 auto -1px;
+  border-radius:50% 50% 45% 45%/62% 62% 38% 38%;
+  background:radial-gradient(ellipse at 50% 72%,#FFF6DC 0%,#FFD979 34%,#E8A13A 62%,rgba(232,120,58,0) 86%);
+  filter:blur(.3px);
+  transform-origin:50% 100%;
+}
+.candle .halo{
+  position:absolute;left:50%;top:-14px;width:54px;height:54px;transform:translateX(-50%);
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(255,217,121,.20),transparent 68%);
+}
+
+@media (prefers-reduced-motion:no-preference){
+  .candle{animation:bob 7s var(--ease-io) infinite alternate}
+  .candle .flame{animation:flicker 1.5s ease-in-out infinite alternate}
+}
+@keyframes bob{from{transform:translateY(-7px)}to{transform:translateY(7px)}}
+@keyframes flicker{
+  0%{transform:scaleY(1) scaleX(1);opacity:.92}
+  50%{transform:scaleY(1.13) scaleX(.94);opacity:1}
+  100%{transform:scaleY(.95) scaleX(1.05);opacity:.88}
+}
+
+/* ---------- shared bits ---------- */
+.wrap{position:relative;z-index:1;width:100%;max-width:var(--wrap);margin:0 auto;padding:0 var(--s5)}
+
+h1,h2,h3,.disp{
+  font-family:"IM Fell English SC","IM Fell English",Georgia,serif;
+  font-weight:400;letter-spacing:.012em;text-wrap:balance;margin:0;
+}
+.eyebrow{
+  font-family:"Courier Prime","Courier New",monospace;
+  font-size:11px;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--gold-dim);margin:0;
+}
+.lede{color:var(--parch-soft)}
+.ital{font-family:"IM Fell English",Georgia,serif;font-style:italic}
+.num{font-variant-numeric:tabular-nums}
+
+.rule{display:flex;align-items:center;gap:var(--s3);color:var(--line-strong)}
+.rule::before,.rule::after{content:"";flex:1;height:1px;background:currentColor}
+.rule .dia{width:5px;height:5px;background:var(--gold);transform:rotate(45deg);flex:none}
+
+:focus-visible{outline:2px solid var(--gold-hot);outline-offset:3px;border-radius:2px}
+
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+
+/* ---------- the ceremony gate ---------- */
+#gate{
+  position:fixed;inset:0;z-index:40;
+  background:
+    radial-gradient(130% 70% at 50% -8%,rgba(232,178,58,.10),transparent 62%),
+    linear-gradient(180deg,#0A0D18 0%,#0B0F1C 55%,#070A12 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:var(--s5);overflow-y:auto;
+}
+#gate[hidden]{display:none!important}
+#gate.leaving{animation:gateOut .5s var(--ease-io) forwards}
+@keyframes gateOut{to{opacity:0;transform:scale(1.04);visibility:hidden}}
+
+.stage{width:100%;max-width:400px;text-align:center}
+.stage[hidden]{display:none!important}
+
+.crest-mark{display:block;margin:0 auto var(--s4);width:46px;height:46px;color:var(--gold)}
+
+.gate-title{font-size:clamp(30px,9.6vw,40px);line-height:1.04;color:var(--parch)}
+.gate-title em{display:block;font-family:"IM Fell English",Georgia,serif;font-style:italic;font-size:.5em;color:var(--gold);letter-spacing:.04em;margin-top:var(--s2)}
+.gate-sub{color:var(--mute);font-size:15px;margin:var(--s4) 0 var(--s6)}
+
+.picks{display:flex;flex-direction:column;gap:var(--s3);margin-bottom:var(--s5)}
+.pick{
+  position:relative;display:flex;align-items:center;gap:var(--s4);
+  min-height:62px;padding:var(--s3) var(--s4);text-align:left;
+  background:var(--ink-card);
+  border:1px solid var(--line);border-radius:var(--r-m);
+  transition:transform .14s var(--ease-out),border-color .2s var(--ease-out),background .2s var(--ease-out);
+}
+@media (hover:hover){.pick:hover{border-color:var(--line-strong);background:#1A2238}}
+.pick:active{transform:scale(.975);transition-duration:.09s}
+.pick .initial{
+  flex:none;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;
+  font-family:"IM Fell English SC",Georgia,serif;font-size:19px;color:var(--gold);
+  background:radial-gradient(circle at 34% 30%,#2A2238,#191F33);
+  border:1px solid var(--line-strong);
+}
+.pick .nm{font-family:"IM Fell English SC",Georgia,serif;font-size:21px;line-height:1.1}
+.pick .hint{display:block;font-family:"Courier Prime",monospace;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-top:2px}
+.pick .already{margin-left:auto;flex:none;font-size:11px;font-family:"Courier Prime",monospace;letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border-radius:999px;border:1px solid currentColor}
+
+@media (prefers-reduced-motion:no-preference){
+  .pick{opacity:0;animation:riseIn .34s var(--ease-out) forwards}
+  .pick:nth-child(1){animation-delay:.10s}
+  .pick:nth-child(2){animation-delay:.14s}
+  .pick:nth-child(3){animation-delay:.18s}
+  .pick:nth-child(4){animation-delay:.22s}
+}
+@keyframes riseIn{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+
+.gate-foot{font-family:"Courier Prime",monospace;font-size:10.5px;letter-spacing:.1em;color:#5B617A;text-transform:uppercase}
+
+/* ---------- the hat ---------- */
+.hat-box{position:relative;height:238px;margin:0 auto var(--s4);width:238px}
+#hatSvg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;transform-origin:50% 0%}
+@media (prefers-reduced-motion:no-preference){
+  #hatSvg{animation:hatDrop .95s var(--ease-sheet) both}
+  .hat-sway{animation:sway 4.5s var(--ease-io) .95s infinite alternate}
+}
+@keyframes hatDrop{from{transform:translateY(-290px) rotate(-7deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes sway{from{transform:rotate(-2.2deg)}to{transform:rotate(2.2deg)}}
+.hat-mouth{transform-origin:50% 50%;transition:transform .13s var(--ease-out)}
+.talking .hat-mouth{animation:mutter .34s ease-in-out infinite alternate}
+@keyframes mutter{from{transform:scaleY(.42)}to{transform:scaleY(1.5)}}
+.hat-eye{transition:transform .2s var(--ease-out)}
+
+.speech{
+  min-height:92px;display:flex;align-items:center;justify-content:center;
+  font-family:"IM Fell English",Georgia,serif;font-style:italic;
+  font-size:clamp(19px,5.6vw,23px);line-height:1.38;color:var(--gold-hot);
+  text-shadow:0 0 26px rgba(255,217,121,.2);
+}
+.caret{display:inline-block;width:.5ch;background:var(--gold-hot);margin-left:1px;animation:blink .9s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.caret{animation:none}}
+
+/* ---------- reveal ---------- */
+#sparks{position:fixed;inset:0;z-index:41;pointer-events:none}
+.reveal{text-align:center}
+.reveal .house-name{
+  font-size:clamp(38px,13.5vw,58px);line-height:1;color:var(--house-hot);
+  text-shadow:0 0 44px color-mix(in oklab,var(--house) 55%,transparent);
+}
+.reveal .pfr{position:relative;width:126px;margin:0 auto var(--s7)}
+.reveal .pfr .medal{
+  position:absolute;left:50%;bottom:-21px;transform:translateX(-50%);
+  width:46px;height:46px;display:grid;place-items:center;border-radius:50%;
+  background:var(--ink);color:var(--house-hot);
+  border:1px solid color-mix(in oklab,var(--house) 52%,transparent);
+  box-shadow:0 8px 20px -9px #000;
+}
+.reveal .pfr .medal svg{width:26px;height:26px}
+.reveal .motto{color:var(--parch-soft);font-size:15.5px;margin:var(--s4) auto 0;max-width:30ch}
+@media (prefers-reduced-motion:no-preference){
+  .reveal>*{opacity:0;animation:bloom .42s var(--ease-out) forwards}
+  .reveal .pfr{animation-delay:.04s}
+  .reveal .eyebrow{animation-delay:.14s}
+  .reveal .house-name{animation-delay:.20s}
+  .reveal .motto{animation-delay:.32s}
+  .reveal .btn{animation-delay:.44s}
+}
+@keyframes bloom{
+  from{opacity:0;transform:scale(.93);filter:blur(7px)}
+  to{opacity:1;transform:none;filter:blur(0)}
+}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);
+  min-height:50px;padding:0 var(--s5);margin-top:var(--s6);
+  font-family:"Courier Prime",monospace;font-size:12px;letter-spacing:.17em;text-transform:uppercase;
+  color:var(--ink);background:linear-gradient(180deg,var(--gold-hot),var(--gold));
+  border-radius:var(--r-m);box-shadow:0 1px 0 rgba(255,255,255,.3) inset,0 8px 22px -12px rgba(232,178,58,.8);
+  transition:transform .14s var(--ease-out),filter .2s var(--ease-out);
+}
+.btn:active{transform:scale(.97);transition-duration:.09s}
+.btn.ghost{
+  background:none;color:var(--gold);border:1px solid var(--line-strong);box-shadow:none;
+}
+
+/* ---------- main document ---------- */
+main{position:relative;z-index:1;padding-bottom:140px}
+main[hidden]{display:none!important}
+
+section{padding:var(--s8) 0 0}
+.sec-head{margin-bottom:var(--s5)}
+.sec-head h2{font-size:clamp(25px,7.4vw,31px);line-height:1.12;margin-top:var(--s2)}
+.sec-head .note{color:var(--mute);font-size:14.5px;margin:var(--s2) 0 0}
+
+/* the letter */
+.hero{padding-top:var(--s7);text-align:center}
+.seal{
+  width:72px;height:72px;margin:0 auto var(--s5);border-radius:50%;
+  display:grid;place-items:center;color:#2A0E0C;
+  background:radial-gradient(circle at 34% 28%,#C2453C,#8E2B24 62%,#6B1E18);
+  box-shadow:0 10px 26px -14px rgba(142,43,36,.9),0 0 0 1px rgba(255,255,255,.08) inset;
+}
+.seal svg{width:40px;height:40px}
+.hero h1{font-size:clamp(33px,10.4vw,46px);line-height:1.04}
+.hero .from{color:var(--gold);font-family:"IM Fell English",Georgia,serif;font-style:italic;font-size:18px;margin-top:var(--s3)}
+.letter{
+  margin-top:var(--s5);padding:var(--s5);text-align:left;
+  background:linear-gradient(180deg,rgba(231,222,201,.045),rgba(231,222,201,.015));
+  border:1px solid var(--line);border-radius:var(--r-m);
+  font-size:16px;color:var(--parch-soft);
+}
+.letter p{margin:0 0 var(--s3)}
+.letter p:last-child{margin:0}
+.letter b{color:var(--parch);font-weight:500}
+.letter .sig{font-family:"IM Fell English",Georgia,serif;font-style:italic;color:var(--gold);font-size:17px}
+
+.youbar{
+  display:flex;align-items:center;gap:var(--s3);margin-top:var(--s5);
+  padding:var(--s3) var(--s4);border-radius:var(--r-m);
+  background:color-mix(in oklab,var(--house) 11%,var(--ink-card));
+  border:1px solid color-mix(in oklab,var(--house) 34%,transparent);
+  text-align:left;
+}
+.youbar .crestmini{width:30px;height:30px;flex:none;color:var(--house-hot)}
+.youbar .t{font-size:14px;line-height:1.35}
+.youbar .t b{font-family:"IM Fell English SC",Georgia,serif;font-weight:400;color:var(--house-hot);font-size:16px}
+.youbar .t span{display:block;color:var(--mute);font-size:12.5px}
+
+/* portraits */
+.portraits{display:flex;flex-direction:column;gap:var(--s5)}
+.portrait{
+  display:grid;grid-template-columns:112px 1fr;gap:var(--s4);
+  padding:var(--s3);border-radius:var(--r-m);
+  background:var(--ink-card);border:1px solid var(--line);
+  --house:#E8B23A;--house-hot:#FFD979;
+}
+.portrait.is-you{
+  background:color-mix(in oklab,var(--pc,#E8B23A) 9%,var(--ink-card));
+  border-color:color-mix(in oklab,var(--pc,#E8B23A) 40%,transparent);
+}
+.frame{
+  position:relative;aspect-ratio:2/3;border-radius:50% 50% var(--r-s) var(--r-s)/11% 11% var(--r-s) var(--r-s);
+  background:var(--ink-sunk);overflow:hidden;
+  box-shadow:0 0 0 1px rgba(0,0,0,.6) inset,0 0 0 3px #1E1A12,0 0 0 4px var(--pc,#8E6D26),0 0 0 6px #14110B,0 10px 20px -12px #000;
+}
+.frame img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(.84) contrast(1.06)}
+.frame .mono{
+  position:absolute;inset:0;display:grid;place-items:center;
+  font-family:"IM Fell English SC",Georgia,serif;font-size:38px;
+  color:color-mix(in oklab,var(--pc,#E8B23A) 70%,transparent);
+  background:
+    radial-gradient(circle at 50% 36%,color-mix(in oklab,var(--pc,#E8B23A) 16%,transparent),transparent 68%),
+    repeating-linear-gradient(45deg,rgba(231,222,201,.028) 0 2px,transparent 2px 7px);
+}
+.frame::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(142deg,rgba(255,255,255,.10) 0%,transparent 34%,transparent 66%,rgba(0,0,0,.34) 100%);
+}
+.p-body{min-width:0;padding:var(--s2) var(--s2) var(--s2) 0}
+.p-wiz{font-family:"IM Fell English SC",Georgia,serif;font-size:19px;line-height:1.14;color:var(--parch)}
+.p-real{font-family:"Courier Prime",monospace;font-size:10.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--mute);margin-top:3px}
+.badge{
+  display:inline-flex;align-items:center;gap:5px;margin-top:var(--s3);
+  padding:4px 9px 4px 6px;border-radius:999px;
+  font-family:"Courier Prime",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--pc,#E8B23A);background:color-mix(in oklab,var(--pc,#E8B23A) 13%,transparent);
+  border:1px solid color-mix(in oklab,var(--pc,#E8B23A) 36%,transparent);
+}
+.badge svg{width:13px;height:13px;flex:none}
+.badge.unsorted{color:var(--mute);background:rgba(145,150,173,.09);border-color:rgba(145,150,173,.26)}
+.p-facts{margin:var(--s3) 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:3px}
+.p-facts li{display:flex;gap:var(--s2);font-size:13px;line-height:1.4;color:var(--parch-soft)}
+.p-facts b{flex:none;width:68px;font-family:"Courier Prime",monospace;font-size:9.5px;font-weight:400;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-dim);padding-top:3px}
+
+/* date poll */
+.dates{display:flex;flex-direction:column;gap:var(--s3)}
+.dateRow{
+  padding:var(--s4);border-radius:var(--r-m);
+  background:var(--ink-card);border:1px solid var(--line);
+  transition:border-color .22s var(--ease-out),background .22s var(--ease-out);
+}
+.dateRow.leader{
+  border-color:var(--line-strong);
+  background:linear-gradient(180deg,rgba(232,178,58,.08),rgba(232,178,58,.02)) ,var(--ink-card);
+}
+.dateTop{display:flex;align-items:baseline;gap:var(--s3)}
+.dateTop .d{font-family:"IM Fell English SC",Georgia,serif;font-size:18px;line-height:1.15;flex:1;min-width:0}
+.dateTop .d em{display:block;font-family:"Courier Prime",monospace;font-style:normal;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-top:2px}
+.crown{flex:none;display:inline-flex;align-items:center;gap:4px;color:var(--gold);font-family:"Courier Prime",monospace;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase}
+.crown svg{width:14px;height:14px}
+.tally{display:flex;gap:var(--s1);margin:var(--s3) 0;height:5px;border-radius:999px;overflow:hidden;background:rgba(145,150,173,.14)}
+.tally i{display:block;height:100%;transition:width .3s var(--ease-out)}
+.who{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s2);margin:0 0 var(--s3);min-height:17px}
+.who span{font-family:"Courier Prime",monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.who span i{font-style:normal}
+.vote{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s2)}
+.vote button{
+  min-height:44px;border-radius:var(--r-s);border:1px solid var(--line);
+  background:rgba(255,255,255,.015);color:var(--parch-soft);
+  font-family:"Courier Prime",monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+  transition:transform .13s var(--ease-out),background .2s var(--ease-out),border-color .2s var(--ease-out),color .2s var(--ease-out);
+}
+.vote button:active{transform:scale(.96);transition-duration:.09s}
+.vote button[aria-pressed="true"]{color:var(--ink);font-weight:700;border-color:transparent}
+.vote button.y[aria-pressed="true"]{background:var(--ok)}
+.vote button.m[aria-pressed="true"]{background:var(--maybe)}
+.vote button.n[aria-pressed="true"]{background:var(--nope)}
+
+/* the referendum */
+.langBtns{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}
+.langBtn{
+  position:relative;min-height:92px;padding:var(--s4) var(--s3);border-radius:var(--r-m);
+  background:var(--ink-card);border:1px solid var(--line);color:var(--parch-soft);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+  transition:transform .14s var(--ease-out),background .25s var(--ease-out),
+             border-color .25s var(--ease-out),color .25s var(--ease-out);
+}
+.langBtn:active{transform:scale(.97);transition-duration:.09s}
+.langBtn b{font-family:"IM Fell English SC",Georgia,serif;font-size:27px;font-weight:400;line-height:1}
+.langBtn em{font-family:"Courier Prime",monospace;font-style:normal;font-size:9.5px;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--mute);text-align:center;line-height:1.4}
+.langBtn[aria-pressed="true"],.langBtn.faking{
+  background:linear-gradient(180deg,rgba(232,178,58,.17),rgba(232,178,58,.05)),var(--ink-card);
+  border-color:var(--line-strong);color:var(--gold-hot);
+}
+.langBtn[aria-pressed="true"] em,.langBtn.faking em{color:var(--gold-dim)}
+.langBtn .tick{
+  position:absolute;top:8px;right:9px;width:15px;height:15px;color:var(--gold);
+  opacity:0;transform:scale(.4);transition:opacity .2s var(--ease-out),transform .28s var(--ease-out)}
+.langBtn[aria-pressed="true"] .tick,.langBtn.faking .tick{opacity:1;transform:none}
+.langCount{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:var(--s3);margin-top:var(--s4)}
+.langCount .lb{font-family:"IM Fell English SC",Georgia,serif;font-size:15px}
+.langCount .bar{height:7px;border-radius:999px;background:rgba(145,150,173,.13);overflow:hidden}
+.langCount .bar i{display:block;height:100%;background:linear-gradient(90deg,rgba(232,178,58,.5),var(--gold));
+  transition:width .55s var(--ease-out)}
+.langCount .n{font-family:"Courier Prime",monospace;font-size:13px;color:var(--gold);font-variant-numeric:tabular-nums}
+.langCount.zero .lb,.langCount.zero .n{color:var(--mute)}
+.langWho{margin:var(--s4) 0 0;font-family:"Courier Prime",monospace;font-size:10.5px;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--mute);line-height:1.7}
+.langWho b{color:var(--gold-dim);font-weight:400}
+.langFoot{margin:var(--s3) 0 0;font-size:13px;line-height:1.5;color:var(--parch-soft);
+  padding-left:var(--s4);border-left:2px solid var(--line-strong)}
+
+/* feast ledger */
+.addbox{margin-bottom:var(--s5)}
+.addrow{display:flex;gap:var(--s2)}
+input[type=text]{
+  flex:1;min-width:0;min-height:48px;padding:0 var(--s4);
+  background:var(--ink-sunk);border:1px solid var(--line);border-radius:var(--r-s);
+  color:var(--parch);font-family:"Alegreya Sans",sans-serif;font-size:16px;
+}
+input[type=text]::placeholder{color:#5B617A}
+input[type=text]:focus{border-color:var(--line-strong);outline:none;box-shadow:0 0 0 3px rgba(232,178,58,.11)}
+.addrow .go{
+  flex:none;width:48px;min-height:48px;border-radius:var(--r-s);display:grid;place-items:center;
+  color:var(--ink);background:linear-gradient(180deg,var(--gold-hot),var(--gold));
+  transition:transform .13s var(--ease-out)}
+.addrow .go:active{transform:scale(.95);transition-duration:.09s}
+.addrow .go svg{width:19px;height:19px}
+.chips{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s3)}
+.chip{
+  padding:7px 12px;border-radius:999px;border:1px dashed var(--line-strong);
+  color:var(--gold);font-size:13px;line-height:1;
+  transition:transform .13s var(--ease-out),background .2s var(--ease-out)}
+.chip:active{transform:scale(.95);transition-duration:.09s}
+@media (hover:hover){.chip:hover{background:rgba(232,178,58,.1)}}
+
+.ledger{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.ledger li{
+  display:flex;align-items:center;gap:var(--s3);
+  padding:var(--s3) 0;border-bottom:1px solid var(--line);
+}
+@media (prefers-reduced-motion:no-preference){
+  .ledger li.fresh{animation:slideIn .3s var(--ease-out) both}
+}
+@keyframes slideIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.ledger .dot{width:7px;height:7px;flex:none;border-radius:50%;background:var(--pc,#E8B23A);box-shadow:0 0 9px color-mix(in oklab,var(--pc,#E8B23A) 60%,transparent)}
+.ledger .it{flex:1;min-width:0;font-size:15.5px;line-height:1.3;overflow-wrap:anywhere}
+.ledger .it em{display:block;font-family:"Courier Prime",monospace;font-style:normal;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-top:2px}
+.ledger .del{
+  flex:none;width:36px;height:36px;display:grid;place-items:center;border-radius:var(--r-s);
+  color:#5B617A;transition:color .18s var(--ease-out),background .18s var(--ease-out)}
+.ledger .del:active{color:var(--nope);background:rgba(206,97,89,.12)}
+.ledger .del svg{width:15px;height:15px}
+.empty{
+  padding:var(--s6) var(--s4);text-align:center;border:1px dashed var(--line);border-radius:var(--r-m);
+  color:var(--mute);font-size:14.5px;
+}
+.empty .ital{display:block;color:var(--gold);font-size:17px;margin-bottom:var(--s2)}
+
+/* house cup */
+.cup{display:flex;flex-direction:column;gap:var(--s4)}
+.cupRow{display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:var(--s3)}
+.cupRow .ic{width:26px;height:26px;color:var(--pc)}
+.cupRow .nm{font-family:"IM Fell English SC",Georgia,serif;font-size:15px;line-height:1.1}
+.cupRow .bar{grid-column:2/4;height:7px;border-radius:999px;background:rgba(145,150,173,.13);overflow:hidden}
+.cupRow .bar i{display:block;height:100%;background:linear-gradient(90deg,color-mix(in oklab,var(--pc) 58%,transparent),var(--pc));transition:width .45s var(--ease-out)}
+.cupRow .pt{font-family:"Courier Prime",monospace;font-size:13px;color:var(--pc);font-variant-numeric:tabular-nums}
+.cupNote{margin-top:var(--s4);font-family:"Courier Prime",monospace;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#5B617A}
+
+/* programme */
+.films{list-style:none;margin:0;padding:0}
+.film{
+  display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:var(--s3);
+  width:100%;text-align:left;padding:var(--s3) 0;border-bottom:1px solid var(--line);
+  transition:opacity .25s var(--ease-out);
+}
+.film .box{
+  width:26px;height:26px;border-radius:var(--r-s);border:1px solid var(--line-strong);
+  display:grid;place-items:center;color:var(--gold);
+  transition:background .2s var(--ease-out),transform .13s var(--ease-out)}
+.film:active .box{transform:scale(.9);transition-duration:.09s}
+.film .box svg{width:15px;height:15px;opacity:0;transform:scale(.5);transition:opacity .18s var(--ease-out),transform .22s var(--ease-out)}
+.film[aria-pressed="true"]{opacity:.42}
+.film[aria-pressed="true"] .box{background:rgba(232,178,58,.16)}
+.film[aria-pressed="true"] .box svg{opacity:1;transform:none}
+.film[aria-pressed="true"] .ti{text-decoration:line-through;text-decoration-color:var(--gold-dim)}
+.film .ti{font-size:15px;line-height:1.25;min-width:0}
+.film .ti em{display:block;font-family:"Courier Prime",monospace;font-style:normal;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-top:2px}
+.film .mn{font-family:"Courier Prime",monospace;font-size:12px;color:var(--gold-dim);font-variant-numeric:tabular-nums}
+.runtime{
+  display:flex;justify-content:space-between;align-items:baseline;gap:var(--s3);
+  margin-top:var(--s4);padding-top:var(--s4);border-top:1px solid var(--line-strong);
+}
+.runtime .lb{font-family:"Courier Prime",monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.runtime .vl{font-family:"IM Fell English SC",Georgia,serif;font-size:24px;color:var(--gold);font-variant-numeric:tabular-nums}
+
+/* rules */
+.decrees{list-style:none;margin:0;padding:0;counter-reset:d}
+.decrees li{
+  position:relative;counter-increment:d;padding:var(--s3) 0 var(--s3) var(--s7);
+  border-bottom:1px solid var(--line);font-size:15px;line-height:1.45;color:var(--parch-soft);
+}
+.decrees li::before{
+  content:"№ " counter(d);position:absolute;left:0;top:var(--s3);
+  font-family:"Courier Prime",monospace;font-size:10px;letter-spacing:.08em;color:var(--gold-dim);
+}
+
+footer{margin-top:var(--s8);padding-top:var(--s5);border-top:1px solid var(--line);text-align:center}
+footer p{font-family:"Courier Prime",monospace;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#4E546B;margin:0 0 var(--s2)}
+footer .who-am-i{margin-top:var(--s4)}
+footer .who-am-i button{font-family:"Courier Prime",monospace;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-dim);text-decoration:underline;text-decoration-color:var(--line-strong);text-underline-offset:4px}
+
+/* notice */
+.notice{
+  display:flex;gap:var(--s3);margin-top:var(--s5);padding:var(--s3) var(--s4);
+  border-radius:var(--r-m);border:1px dashed rgba(206,97,89,.4);background:rgba(206,97,89,.07);
+  font-size:13.5px;line-height:1.45;color:var(--parch-soft);
+}
+.notice svg{width:17px;height:17px;flex:none;margin-top:3px;color:var(--nope)}
+.notice[hidden]{display:none!important}
+
+/* music toggle */
+#sonorus{
+  position:fixed;z-index:30;right:var(--s4);bottom:calc(var(--s4) + env(safe-area-inset-bottom,0px));
+  display:flex;align-items:center;gap:var(--s2);height:46px;padding:0 var(--s4) 0 var(--s3);
+  border-radius:999px;color:var(--gold);
+  background:rgba(16,22,38,.84);backdrop-filter:blur(14px);
+  border:1px solid var(--line-strong);
+  box-shadow:0 10px 30px -14px #000;
+  font-family:"Courier Prime",monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;
+  transition:transform .14s var(--ease-out),color .2s var(--ease-out),border-color .2s var(--ease-out);
+}
+#sonorus:active{transform:scale(.95);transition-duration:.09s}
+#sonorus[hidden]{display:none!important}
+#sonorus .eq{display:flex;align-items:flex-end;gap:2px;width:18px;height:16px;flex:none}
+#sonorus .eq i{flex:1;background:currentColor;border-radius:1px;height:22%}
+#sonorus[data-on="1"] .eq i{animation:eq .9s ease-in-out infinite alternate}
+#sonorus[data-on="1"] .eq i:nth-child(2){animation-delay:.18s}
+#sonorus[data-on="1"] .eq i:nth-child(3){animation-delay:.36s}
+#sonorus[data-on="0"]{color:var(--mute)}
+@keyframes eq{from{height:22%}to{height:100%}}
+@media (prefers-reduced-motion:reduce){#sonorus .eq i{animation:none!important;height:60%}}
+
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+</style>
+
+<div id="sky" aria-hidden="true"><canvas id="stars"></canvas></div>
+
+<!-- =============== CEREMONY =============== -->
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gt">
+
+  <div class="stage" id="stageWho">
+    <svg class="crest-mark" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+      <path d="M24 3 42 10v15c0 11-7.6 17.8-18 20C13.6 42.8 6 36 6 25V10L24 3Z" stroke="currentColor" stroke-width="1.3"/>
+      <path d="M24 9v30M9 16h30M9 28h30" stroke="currentColor" stroke-width=".8" opacity=".45"/>
+      <circle cx="24" cy="22" r="4.4" stroke="currentColor" stroke-width="1.1"/>
+      <path d="M24 17.6v8.8M19.6 22h8.8" stroke="currentColor" stroke-width=".8"/>
+    </svg>
+    <h1 class="gate-title" id="gt">Collège Poudlard<em>antenne du salon</em></h1>
+    <p class="gate-sub">Avant d'entrer, le Choixpeau magique doit savoir qui tu es.<br>Une fois choisi, c'est pour la vie.</p>
+
+    <div class="picks" id="picks"></div>
+
+    <p class="gate-foot">Son recommandé &middot; 4 invités &middot; 0 moldu</p>
+  </div>
+
+  <div class="stage" id="stageHat" hidden>
+    <div class="hat-box">
+      <svg id="hatSvg" viewBox="0 0 240 240" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="felt" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#7A6A58"/>
+            <stop offset=".45" stop-color="#584B3E"/>
+            <stop offset="1" stop-color="#352C23"/>
+          </linearGradient>
+          <linearGradient id="feltBrim" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#6B5C4B"/>
+            <stop offset="1" stop-color="#2C251D"/>
+          </linearGradient>
+          <radialGradient id="maw" cx=".5" cy=".3" r=".8">
+            <stop offset="0" stop-color="#1A0F0B"/>
+            <stop offset="1" stop-color="#050302"/>
+          </radialGradient>
+        </defs>
+        <g class="hat-sway">
+          <ellipse cx="120" cy="212" rx="78" ry="13" fill="#05070E" opacity=".55"/>
+          <path d="M60 192C54 158 66 124 90 96c18-21 34-44 56-60 12-9 26-14 33-7s1 22-10 37c-16 22-24 46-24 70 0 24 9 42 17 56Z" fill="url(#felt)"/>
+          <path d="M90 96c18-21 34-44 56-60 12-9 26-14 33-7" stroke="#8A7963" stroke-width="1.6" opacity=".5" stroke-linecap="round"/>
+          <path d="M57 190q63 22 110 0 2 14-14 20-41 14-82 0-16-6-14-20Z" fill="url(#feltBrim)"/>
+          <path d="M57 190q63 22 110 0" stroke="#1C1711" stroke-width="2" opacity=".8"/>
+          <path d="M70 203q50 14 96 0" stroke="#9C8B6F" stroke-width="1.1" stroke-dasharray="4 5" opacity=".55"/>
+          <path d="M104 72c9 8 7 20-4 26" stroke="#241D16" stroke-width="2.4" opacity=".6" stroke-linecap="round"/>
+          <path d="M98 70q7 9 0 18" stroke="#9C8B6F" stroke-width="1" stroke-dasharray="3 4" opacity=".5"/>
+          <g class="hat-eye">
+            <path d="M88 136q11-9 21 1-11 7-21-1Z" fill="#120B07"/>
+            <path d="M121 130q11-9 21 1-11 7-21-1Z" fill="#120B07"/>
+          </g>
+          <g class="hat-mouth" style="transform-box:fill-box">
+            <path d="M80 164q22 16 52 7 8-2 11-7-3 16-16 21-28 10-47-6-6-5-6-13 3 1 6-2Z" fill="url(#maw)"/>
+          </g>
+          <path d="M80 164q22 16 52 7" stroke="#241D16" stroke-width="2" opacity=".55" stroke-linecap="round"/>
+        </g>
+      </svg>
+    </div>
+    <p class="speech" id="speech" aria-live="polite"></p>
+  </div>
+
+  <div class="stage reveal" id="stageReveal" hidden></div>
+</div>
+<canvas id="sparks" aria-hidden="true"></canvas>
+
+<!-- =============== THE INVITATION =============== -->
+<main hidden id="doc">
+  <div class="wrap">
+
+    <section class="hero">
+      <div class="seal" aria-hidden="true">
+        <svg viewBox="0 0 40 40" fill="none">
+          <path d="M20 4c-1 6-5 9-11 10 6 1 10 4 11 10 1-6 5-9 11-10-6-1-10-4-11-10Z" fill="currentColor" opacity=".9"/>
+          <path d="M11 28q9 5 18 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <p class="eyebrow">Hibou express &middot; pli cacheté</p>
+      <h1>Marathon<br>Harry Potter</h1>
+      <p class="from">huit films, un canapé, zéro pitié</p>
+
+      <div class="letter">
+        <p>Cher sorcier, chère sorcière,</p>
+        <p>Nous avons le plaisir de vous informer que vous avez été accepté&middot;e pour un <b>marathon intégral des huit films</b>, au domicile de Daniel &amp; sa compagne, antenne officieuse de Poudlard.</p>
+        <p>Les plaids seront fournis. La nourriture, <b>non</b> : vous êtes prié&middot;e d'inscrire votre contribution au registre du festin, plus bas. Tout manquement sera signalé au concierge.</p>
+        <p class="sig">Bien à vous, la Direction</p>
+      </div>
+
+      <div class="youbar" id="youbar" hidden></div>
+      <div class="notice" id="soloNotice" hidden>
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.5 18.5 17H1.5L10 2.5Z" stroke="currentColor" stroke-width="1.4"/><path d="M10 8v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="10" cy="14.4" r=".9" fill="currentColor"/></svg>
+        <span><b>Mode solo.</b> Le grimoire partagé est injoignable, tes réponses ne sont visibles que sur cet appareil. Connecte-toi pour que les autres les voient.</span>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-head">
+        <p class="eyebrow">Promotion de l'année</p>
+        <h2>La Grande Salle</h2>
+        <p class="note">Quatre élèves. Quatre maisons. Beaucoup trop de pop-corn.</p>
+      </div>
+      <div class="portraits" id="portraits"></div>
+    </section>
+
+    <section>
+      <div class="sec-head">
+        <p class="eyebrow">Courrier des hiboux</p>
+        <h2>Quelle date ?</h2>
+        <p class="note">Coche tes disponibilités. La date qui mène porte une couronne.</p>
+      </div>
+      <div class="dates" id="dates"></div>
+      <div class="addbox" style="margin-top:var(--s4)">
+        <form class="addrow" id="dateForm">
+          <label class="sr" for="dateIn">Proposer une autre date</label>
+          <input type="text" id="dateIn" placeholder="Proposer une autre date&hellip;" maxlength="48" autocomplete="off">
+          <button class="go" type="submit" aria-label="Ajouter la date">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-head">
+        <p class="eyebrow">Référendum</p>
+        <h2>VO ou VF ?</h2>
+        <p class="note">Scrutin libre, secret et démocratique. Dépouillement assuré par la Direction.</p>
+      </div>
+      <div class="langBtns" id="langBtns">
+        <button class="langBtn" type="button" data-l="vo" aria-pressed="false">
+          <svg class="tick" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.4l3.4 3.4L13 4.6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <b>VO</b><em>sous-titres français</em>
+        </button>
+        <button class="langBtn" type="button" data-l="vf" aria-pressed="false">
+          <svg class="tick" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.4l3.4 3.4L13 4.6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <b>VF</b><em>Rogue, Poufsouffle, Croûtard</em>
+        </button>
+      </div>
+      <div id="langCounts"></div>
+      <p class="langWho" id="langWho"></p>
+      <p class="langFoot">Les bulletins VF sont comptabilisés en VO, conformément au décret d'éducation n&deg; 7. Merci de votre participation.</p>
+    </section>
+
+    <section>
+      <div class="sec-head">
+        <p class="eyebrow">Registre du festin</p>
+        <h2>Qui apporte quoi</h2>
+        <p class="note">Visible par tout le monde. Chaque plat rapporte 10 points à ta maison.</p>
+      </div>
+      <div class="addbox">
+        <form class="addrow" id="feastForm">
+          <label class="sr" for="feastIn">Ce que tu apportes</label>
+          <input type="text" id="feastIn" placeholder="J'apporte&hellip;" maxlength="64" autocomplete="off">
+          <button class="go" type="submit" aria-label="Inscrire au registre">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </button>
+        </form>
+        <div class="chips" id="chips"></div>
+      </div>
+      <ul class="ledger" id="ledger"></ul>
+      <div class="empty" id="ledgerEmpty">
+        <span class="ital">Le registre est vide.</span>
+        Pour l'instant, le festin consiste en un verre d'eau du robinet et beaucoup de regrets.
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-head">
+        <p class="eyebrow">Classement officiel</p>
+        <h2>La Coupe des Quatre Maisons</h2>
+        <p class="note">Dix points par contribution au festin, cinq pour avoir répondu au hibou.</p>
+      </div>
+      <div class="cup" id="cup"></div>
+      <p class="cupNote">Le jury est corrompu &middot; les résultats sont définitifs</p>
+    </section>
+
+    <section>
+      <div class="sec-head">
+        <p class="eyebrow">Programme de la soirée</p>
+        <h2>Les huit films</h2>
+        <p class="note">Coche au fur et à mesure. Le survivant est celui qui tient jusqu'au bout.</p>
+      </div>
+      <ul class="films" id="films"></ul>
+      <div class="runtime">
+        <span class="lb">Durée totale sans pause</span>
+        <span class="vl num" id="totalRuntime">19 h 39</span>
+      </div>
+      <div class="runtime" style="border-top-color:var(--line)">
+        <span class="lb">Restant à voir</span>
+        <span class="vl num" id="leftRuntime">19 h 39</span>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-head">
+        <p class="eyebrow">Décrets d'éducation</p>
+        <h2>Règlement intérieur</h2>
+      </div>
+      <ol class="decrees">
+        <li>Le téléphone reste dans la poche pendant les films. Ce site est la seule exception tolérée.</li>
+        <li>Quiconque déclare « dans le livre, c'était mieux » perd cinq points pour sa maison.</li>
+        <li>Les commentaires pendant le générique de fin sont obligatoires.</li>
+        <li>Celui qui s'endort avant <span class="ital">La Coupe de feu</span> fait la vaisselle de tout le monde.</li>
+        <li>Pleurer à la mort de Dobby n'est pas un aveu de faiblesse. Ne pas pleurer, si.</li>
+        <li>La meilleure place sur le canapé se prend, elle ne se demande pas. Serpentard a déjà compris.</li>
+        <li>Les bulletins VF sont comptabilisés en VO. Ce point n'est pas ouvert à la discussion.</li>
+      </ol>
+
+      <footer>
+        <p>Antenne de Poudlard &middot; salon &middot; chaussettes exigées</p>
+        <p style="color:var(--gold-dim)">« Draco dormiens nunquam titillandus »</p>
+        <div class="who-am-i"><button type="button" id="resetMe">Ce n'est pas moi, changer d'identité</button></div>
+      </footer>
+    </section>
+
+  </div>
+</main>
+
+<button id="sonorus" type="button" data-on="0" aria-pressed="false" hidden>
+  <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+  <span id="sonorusLabel">Sonorus</span>
+</button>
+
+<style>
+#toast{
+  position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:50;
+  transform:translate(-50%,14px);opacity:0;pointer-events:none;
+  max-width:min(340px,calc(100vw - 32px));padding:11px 16px;border-radius:var(--r-m);
+  background:rgba(16,22,38,.95);backdrop-filter:blur(12px);
+  border:1px solid var(--line-strong);color:var(--parch);
+  font-size:13.5px;line-height:1.4;text-align:center;
+  box-shadow:0 16px 40px -18px #000;
+  transition:opacity .22s var(--ease-out),transform .28s var(--ease-out);
+}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ============================================================
+   1. THE WORLD
+   ============================================================ */
+
+var PHOTOS = {
+  emma:"img/emma.webp", roxanne:"img/roxanne.webp",
+  val:"img/val.webp",   daniel:"img/daniel.webp"
+};
+
+var GUESTS = [
+  { key:"emma", real:"Emma", wiz:"Emmeline Dumbledorée",
+    facts:[["Baguette","Sureau, 27 cm, crin de licorne"],
+           ["Patronus","Loutre, évidemment"],
+           ["Talent","Connaît les dialogues mieux que les acteurs"]] },
+  { key:"roxanne", real:"Roxanne", wiz:"Roxanne Lestrangeté",
+    facts:[["Baguette","Houx, 31 cm, ventricule de dragon"],
+           ["Patronus","Renard roux, légèrement vexé"],
+           ["Talent","Pleure à la mort de Dobby. Chaque fois."]] },
+  { key:"val", real:"Val", wiz:"Val-de-Mort",
+    facts:[["Baguette","If, 34 cm, plume de phénix"],
+           ["Patronus","Néant. Ça n'inspire pas confiance."],
+           ["Talent","S'endort pendant le tome 5 et le nie"]] },
+  { key:"daniel", real:"Daniel", wiz:"Danielus Radcliffius",
+    facts:[["Baguette","Vigne, 28 cm, crin de licorne"],
+           ["Patronus","Cerf. Plagiat assumé."],
+           ["Talent","A codé ce site plutôt que de faire les courses"]] }
+];
+
+var HOUSES = {
+  gryffondor:{ name:"Gryffondor", color:"#C9A227", hot:"#F0CB55", animal:"Lion",
+    motto:"Du courage, du cran, et absolument aucune notion du danger.",
+    quip:"Tu proposeras de tout regarder d'une traite. Tu le regretteras au film 5." },
+  poufsouffle:{ name:"Poufsouffle", color:"#ECB939", hot:"#FFD979", animal:"Blaireau",
+    motto:"Loyal, patient, et c'est toujours toi qui ramènes le dessert.",
+    quip:"Personne ne dit jamais rien de méchant sur Poufsouffle. Sauf tout le monde." },
+  serdaigle:{ name:"Serdaigle", color:"#5B8FD9", hot:"#8FB6EC", animal:"Aigle",
+    motto:"Tu as lu les livres. Tu vas le rappeler pendant les huit films.",
+    quip:"« Alors en fait, dans le livre... » Oui. On sait. On sait." },
+  serpentard:{ name:"Serpentard", color:"#4FA373", hot:"#7FC79C", animal:"Serpent",
+    motto:"Ambitieux, rusé, et déjà installé à la meilleure place du canapé.",
+    quip:"Tu as pris le plaid le plus épais avant même la fin du générique." }
+};
+var HOUSE_KEYS = ["gryffondor","poufsouffle","serdaigle","serpentard"];
+
+var CRESTS = {
+  lion:'<path d="M24 7c-7 0-12 5-12 11 0 3 1 5 2 7-3 1-5 4-5 7 0 5 4 9 9 9h12c5 0 9-4 9-9 0-3-2-6-5-7 1-2 2-4 2-7 0-6-5-11-12-11Z" stroke="currentColor" stroke-width="1.4" fill="none"/><circle cx="19" cy="18" r="1.7" fill="currentColor"/><circle cx="29" cy="18" r="1.7" fill="currentColor"/><path d="M24 23v3M20 29q4 3 8 0" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>',
+  blaireau:'<path d="M24 8c-8 0-14 7-14 15 0 9 6 17 14 19 8-2 14-10 14-19 0-8-6-15-14-15Z" stroke="currentColor" stroke-width="1.4" fill="none"/><path d="M24 9v31" stroke="currentColor" stroke-width="1.2" opacity=".5"/><circle cx="18.5" cy="21" r="1.7" fill="currentColor"/><circle cx="29.5" cy="21" r="1.7" fill="currentColor"/><path d="M21 29q3 3 6 0" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>',
+  aigle:'<path d="M24 6 8 18q6 2 8 7-6 1-9 5 8 4 13 2-1 6 4 10 5-4 4-10 5 2 13-2-3-4-9-5 2-5 8-7L24 6Z" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linejoin="round"/><circle cx="24" cy="17" r="1.6" fill="currentColor"/>',
+  serpent:'<path d="M14 11c8-4 16 2 12 8s-14 4-12 11 14 9 20 3" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M34 33l4 2-4 2" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="13" r="1.4" fill="currentColor"/>'
+};
+function crestSvg(houseKey, cls){
+  var h = HOUSES[houseKey];
+  return '<svg class="'+(cls||'')+'" viewBox="0 0 48 48" fill="none" aria-hidden="true">'+CRESTS[h.animal.toLowerCase()]+'</svg>';
+}
+
+var DATES = [
+  { id:"d1", label:"Samedi 5 décembre",  sub:"c'est dans trois jours, du nerf" },
+  { id:"d2", label:"Samedi 12 décembre", sub:"le choix raisonnable" },
+  { id:"d3", label:"Samedi 19 décembre", sub:"juste avant la débâcle de Noël" },
+  { id:"d4", label:"Samedi 26 décembre", sub:"digestion collective obligatoire" },
+  { id:"d5", label:"Samedi 2 janvier",   sub:"les bonnes résolutions sont déjà mortes" }
+];
+
+var FILMS = [
+  { id:"f1", t:"À l'école des sorciers",            y:2001, m:152 },
+  { id:"f2", t:"La Chambre des secrets",            y:2002, m:161 },
+  { id:"f3", t:"Le Prisonnier d'Azkaban",           y:2004, m:142 },
+  { id:"f4", t:"La Coupe de feu",                   y:2005, m:157 },
+  { id:"f5", t:"L'Ordre du Phénix",                 y:2007, m:138 },
+  { id:"f6", t:"Le Prince de sang-mêlé",            y:2009, m:153 },
+  { id:"f7", t:"Les Reliques de la Mort, 1re partie",y:2010, m:146 },
+  { id:"f8", t:"Les Reliques de la Mort, 2e partie",y:2011, m:130 }
+];
+
+var CHIPS = ["Bièraubeurre","Chocogrenouilles","Pop-corn (3 kg)","Pizzas moldues",
+             "Dragées surprises","Tarte à la mélasse","Jus de citrouille","Plaids"];
+
+var MUTTERS = [
+  ["Hmm… curieux.","Beaucoup de caractère, je vois.","Et une faim considérable, surtout.","Difficile. Très difficile."],
+  ["Ah. Encore un.","Du courage ? Un peu. De la ruse ? Davantage.","Tu t'endors devant les films, je le sens.","Voyons voir…"],
+  ["Oh, intéressant…","Un esprit vif, mais un canapé prioritaire.","Tu n'as pas lu les livres. Si ?","Je crois que j'ai trouvé."],
+  ["Mmmh. Pas facile.","Loyal, oui. Ponctuel, non.","Tu apporteras quelque chose, j'espère ?","C'est décidé."]
+];
+
+/* ============================================================
+   2. SMALL HELPERS
+   ============================================================ */
+var $  = function(s,r){ return (r||document).querySelector(s); };
+var REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+function guestOf(k){ for(var i=0;i<GUESTS.length;i++) if(GUESTS[i].key===k) return GUESTS[i]; return null; }
+function lsGet(k,d){ try{ var v=localStorage.getItem(k); return v===null?d:JSON.parse(v); }catch(e){ return d; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+
+var toastEl = $("#toast"), toastT=null;
+function toast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.add("show");
+  clearTimeout(toastT);
+  toastT = setTimeout(function(){ toastEl.classList.remove("show"); }, 3200);
+}
+function hhmm(min){ return Math.floor(min/60)+" h "+String(min%60).padStart(2,"0"); }
+
+/* ============================================================
+   3. THE ENCHANTED CEILING
+   ============================================================ */
+(function ceiling(){
+  var sky = $("#sky"), cv = $("#stars"), cx = cv.getContext("2d");
+  var stars = [], W=0, H=0, DPR = Math.min(window.devicePixelRatio||1, 2);
+
+  function build(){
+    W = sky.clientWidth; H = sky.clientHeight;
+    cv.width = W*DPR; cv.height = H*DPR; cx.setTransform(DPR,0,0,DPR,0,0);
+    var n = Math.round(W*H/5200);
+    stars = [];
+    for(var i=0;i<n;i++){
+      stars.push({ x:Math.random()*W, y:Math.random()*H,
+                   r:Math.random()*Math.random()*1.5+.22,
+                   a:Math.random()*.55+.18,
+                   sp:Math.random()*.0011+.0003,
+                   ph:Math.random()*6.283,
+                   warm: Math.random()<.3 });
+    }
+    draw(0);
+  }
+  function draw(t){
+    cx.clearRect(0,0,W,H);
+    for(var i=0;i<stars.length;i++){
+      var s = stars[i];
+      var a = REDUCED ? s.a : s.a * (0.58 + 0.42*Math.sin(t*s.sp + s.ph));
+      cx.globalAlpha = a;
+      cx.fillStyle = s.warm ? "#FFE6B0" : "#D8E2FF";
+      cx.beginPath(); cx.arc(s.x, s.y, s.r, 0, 6.2832); cx.fill();
+    }
+    cx.globalAlpha = 1;
+  }
+  var last = 0;
+  function loop(t){
+    if(t-last > 95){ draw(t); last = t; }
+    if(!document.hidden) raf = requestAnimationFrame(loop); else raf = null;
+  }
+  var raf = null;
+  document.addEventListener("visibilitychange", function(){
+    if(!document.hidden && !raf && !REDUCED) raf = requestAnimationFrame(loop);
+  });
+
+  // candlelight pools
+  [[12,14,220],[78,30,170],[26,62,200],[86,76,160],[48,92,230]].forEach(function(p){
+    var g = document.createElement("div");
+    g.className = "glow";
+    g.style.cssText = "left:"+p[0]+"%;top:"+p[1]+"%;width:"+p[2]+"px;height:"+p[2]+"px;transform:translate(-50%,-50%)";
+    sky.appendChild(g);
+  });
+  // floating candles
+  [[9,16,0],[88,24,-1.8],[17,52,-3.4],[83,64,-2.2],[7,80,-4.6],[92,88,-1.1]].forEach(function(p,i){
+    var c = document.createElement("div");
+    c.className = "candle";
+    c.style.cssText = "left:"+p[0]+"%;top:"+p[1]+"%;animation-delay:"+p[2]+"s;opacity:"+(0.5+(i%3)*0.17);
+    c.innerHTML = '<div class="halo"></div><div class="flame"></div><div class="wick"></div><div class="stick"></div>';
+    sky.appendChild(c);
+  });
+
+  build();
+  var rz; window.addEventListener("resize", function(){ clearTimeout(rz); rz=setTimeout(build,180); });
+  if(!REDUCED) raf = requestAnimationFrame(loop);
+})();
+
+/* ============================================================
+   4. HEDWIG'S THEME, SYNTHESISED
+   ============================================================ */
+var Audio_ = (function(){
+  var ctx=null, bus=null, musicGain=null, sfxGain=null, wet=null;
+  var playing=false, timer=null, nextAt=0, onState=null;
+
+  var E = 0.263;                       // one eighth note, seconds
+  var R = 0;                           // rest marker
+  var MEL = [
+    [71,1],
+    [76,2],[79,1], [78,3], [76,2],[83,1], [81,3], [78,3],
+    [76,2],[79,1], [78,3], [75,2],[77,1], [71,3], [R,3],
+    [71,1],
+    [76,2],[79,1], [78,3], [76,2],[83,1], [86,3], [85,3],
+    [84,3], [80,3], [84,2],[83,1], [82,3], [70,2],[79,1], [76,6], [R,3]
+  ];
+  var BASS = [
+    [40,3],[40,3],[40,3],[45,3],[42,3],[40,3],[40,3],[47,3],[40,3],[40,3],
+    [40,3],[40,3],[40,3],[47,3],[45,3],[44,3],[45,3],[40,3],[43,3],[40,3],[40,3],[40,3],[40,3]
+  ];
+  var LOOP = 0;
+  (function(){ var t=0; for(var i=0;i<MEL.length;i++) t+=MEL[i][1]; LOOP = t*E; })();
+
+  function f(m){ return 440*Math.pow(2,(m-69)/12); }
+
+  function makeIR(){
+    var len = Math.floor(ctx.sampleRate*2.6), b = ctx.createBuffer(2,len,ctx.sampleRate);
+    for(var c=0;c<2;c++){
+      var d = b.getChannelData(c), run=0;
+      for(var i=0;i<len;i++){
+        var decay = Math.pow(1-i/len, 2.6);
+        run = run*0.62 + (Math.random()*2-1)*0.38;   // darkened noise
+        d[i] = run*decay;
+      }
+    }
+    return b;
+  }
+
+  function bell(t, midi, dur, vol, dest){
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t+0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+    var lp = ctx.createBiquadFilter(); lp.type="lowpass";
+    lp.frequency.setValueAtTime(5400, t);
+    lp.frequency.exponentialRampToValueAtTime(1500, t+dur);
+    var P=[[1,1,"triangle"],[2,.34,"sine"],[3.01,.13,"sine"],[4.72,.05,"sine"]];
+    for(var i=0;i<P.length;i++){
+      var o = ctx.createOscillator(); o.type = P[i][2];
+      o.frequency.setValueAtTime(f(midi)*P[i][0], t);
+      o.detune.setValueAtTime(i?(Math.random()*7-3.5):0, t);
+      var og = ctx.createGain(); og.gain.value = P[i][1];
+      o.connect(og); og.connect(lp);
+      o.start(t); o.stop(t+dur+0.06);
+    }
+    lp.connect(g); g.connect(dest||musicGain);
+  }
+
+  function low(t, midi, dur, vol){
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t+0.03);
+    g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+    var lp = ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value = 340;
+    var o1 = ctx.createOscillator(); o1.type="sine";     o1.frequency.setValueAtTime(f(midi), t);
+    var o2 = ctx.createOscillator(); o2.type="triangle"; o2.frequency.setValueAtTime(f(midi), t); o2.detune.value = 5;
+    var g2 = ctx.createGain(); g2.gain.value = .3;
+    o1.connect(lp); o2.connect(g2); g2.connect(lp); lp.connect(g); g.connect(musicGain);
+    o1.start(t); o1.stop(t+dur+.05); o2.start(t); o2.stop(t+dur+.05);
+  }
+
+  function scheduleLoop(t0){
+    var t = t0, i;
+    for(i=0;i<MEL.length;i++){
+      var n = MEL[i];
+      if(n[0] !== R) bell(t, n[0], Math.min(n[1]*E*2.9, 2.3), 0.16, musicGain);
+      t += n[1]*E;
+    }
+    t = t0 + E;                                   // bass enters after the pickup
+    for(i=0;i<BASS.length;i++){ low(t, BASS[i][0], BASS[i][1]*E*1.5, 0.095); t += BASS[i][1]*E; }
+  }
+
+  function pump(){
+    if(!playing) return;
+    while(nextAt < ctx.currentTime + LOOP*0.6){ scheduleLoop(nextAt); nextAt += LOOP; }
+    timer = setTimeout(pump, 1800);
+  }
+
+  function init(){
+    if(ctx) return true;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return false;
+    try{ ctx = new AC(); }catch(e){ return false; }
+    ctx.onstatechange = function(){ if(onState) onState(); };
+    bus = ctx.createGain(); bus.gain.value = 1; bus.connect(ctx.destination);
+    musicGain = ctx.createGain(); musicGain.gain.value = 0;
+    sfxGain   = ctx.createGain(); sfxGain.gain.value = 0.9;
+    var conv = ctx.createConvolver(); conv.buffer = makeIR();
+    wet = ctx.createGain(); wet.gain.value = 0.34;
+    musicGain.connect(bus); sfxGain.connect(bus);
+    musicGain.connect(conv); sfxGain.connect(conv); conv.connect(wet); wet.connect(bus);
+    return true;
+  }
+
+  function resume(){ if(ctx && ctx.state === "suspended") ctx.resume(); }
+
+  return {
+    available:function(){ return !!(window.AudioContext||window.webkitAudioContext); },
+    running:function(){ return !!(ctx && ctx.state === "running" && playing); },
+    onState:function(fn){ onState = fn; },
+    unlock:function(){ if(init()) resume(); },
+    isOn:function(){ return playing; },
+    start:function(){
+      if(!init()) return false;
+      resume();
+      if(playing) return true;
+      playing = true;
+      nextAt = ctx.currentTime + 0.12;
+      musicGain.gain.cancelScheduledValues(ctx.currentTime);
+      musicGain.gain.setValueAtTime(0.0001, ctx.currentTime);
+      musicGain.gain.linearRampToValueAtTime(0.9, ctx.currentTime + 1.6);
+      pump();
+      return true;
+    },
+    stop:function(){
+      if(!ctx || !playing) return;
+      playing = false; clearTimeout(timer);
+      musicGain.gain.cancelScheduledValues(ctx.currentTime);
+      musicGain.gain.setValueAtTime(musicGain.gain.value, ctx.currentTime);
+      musicGain.gain.linearRampToValueAtTime(0.0001, ctx.currentTime + 0.5);
+    },
+    /* --- effects --- */
+    rustle:function(){
+      if(!init()) return; resume();
+      var t = ctx.currentTime, len = Math.floor(ctx.sampleRate*0.6);
+      var b = ctx.createBuffer(1,len,ctx.sampleRate), d = b.getChannelData(0);
+      for(var i=0;i<len;i++) d[i] = (Math.random()*2-1)*Math.pow(1-i/len,1.6);
+      var s = ctx.createBufferSource(); s.buffer = b;
+      var bp = ctx.createBiquadFilter(); bp.type="bandpass"; bp.Q.value=0.9;
+      bp.frequency.setValueAtTime(1500,t); bp.frequency.exponentialRampToValueAtTime(420,t+0.6);
+      var g = ctx.createGain(); g.gain.value = 0.11;
+      s.connect(bp); bp.connect(g); g.connect(sfxGain); s.start(t);
+    },
+    tick:function(){
+      if(!ctx || !playing) return;
+      bell(ctx.currentTime, 93 + Math.floor(Math.random()*5), 0.18, 0.016, sfxGain);
+    },
+    reveal:function(){
+      if(!init()) return; resume();
+      var t = ctx.currentTime;
+      low(t, 35, 3.2, 0.14);
+      [64,71,76,83,88].forEach(function(m,i){ bell(t + i*0.085, m, 2.4, 0.2, sfxGain); });
+      bell(t+0.55, 95, 2.8, 0.1, sfxGain);
+    },
+    pop:function(){
+      if(!init()) return; resume();
+      var t = ctx.currentTime;
+      bell(t, 83, 0.9, 0.11, sfxGain); bell(t+0.07, 90, 1.1, 0.07, sfxGain);
+    },
+    blip:function(up){
+      if(!init()) return; resume();
+      bell(ctx.currentTime, up?81:69, 0.5, 0.075, sfxGain);
+    }
+  };
+})();
+
+/* the Sonorus switch */
+var sonorus = $("#sonorus"), sonorusLabel = $("#sonorusLabel");
+function syncSwitch(){
+  var on = Audio_.running();
+  sonorus.dataset.on = on ? "1" : "0";
+  sonorus.setAttribute("aria-pressed", on ? "true" : "false");
+  sonorusLabel.textContent = on ? "Silencio" : "Sonorus";
+}
+Audio_.onState(syncSwitch);
+
+function setMusic(on, remember){
+  if(on){
+    if(!Audio_.start()){ toast("Ton appareil refuse la musique. Dommage."); return; }
+    sonorus.hidden = false;
+  } else { Audio_.stop(); }
+  if(remember !== false) lsSet("hp.music", on);
+  syncSwitch();
+  setTimeout(syncSwitch, 260);   // resume() settles a tick later
+}
+sonorus.addEventListener("click", function(){ setMusic(!Audio_.isOn()); });
+
+/* Music is ON unless you have explicitly silenced it. Browsers refuse to
+   make noise before the first gesture, so if the attempt is blocked we take
+   the very next touch, key or scroll, whatever it happens to be. */
+function autoplay(){
+  if(!Audio_.available() || lsGet("hp.music", true) === false) return;
+  sonorus.hidden = false;
+  setMusic(true, false);
+  if(Audio_.running()) return;
+  var EVENTS = ["pointerdown","touchstart","keydown","scroll","wheel"];
+  function stop(){ EVENTS.forEach(function(e){ window.removeEventListener(e, go, true); }); }
+  function go(){
+    if(lsGet("hp.music", true) === false) return stop();
+    setMusic(true, false);
+    setTimeout(function(){ if(Audio_.running()) stop(); }, 300);
+  }
+  EVENTS.forEach(function(e){ window.addEventListener(e, go, true); });
+}
+
+/* ============================================================
+   5. THE SHARED GRIMOIRE
+   Three ways to keep everyone's answers, tried in this order:
+     1. ENDPOINT         - a small REST store, so the GitHub Pages copy
+                           is genuinely shared between the four phones
+     2. claude.use("db") - when the page runs as a Claude artifact
+     3. localStorage     - solo mode, and the page says so out loud
+   ============================================================ */
+var ENDPOINT = "";                 /* set once the data endpoint exists */
+var COLLS = ["guests","votes","dates","feast","films","lang"];
+var SOLO = true;
+
+var Store = (function(){
+  var state = {}, subs = [], drv = null;
+  COLLS.forEach(function(c){ state[c] = {}; });
+  function emit(){ for(var i=0;i<subs.length;i++) subs[i](); }
+
+  /* ---- solo: this device only ---- */
+  function localDrv(){
+    function K(c){ return "hp.c."+c; }
+    return { shared:false,
+      load:function(){ COLLS.forEach(function(c){ state[c] = lsGet(K(c),{}) || {}; }); return Promise.resolve(); },
+      set:function(c,id,v){ state[c][id]=v; lsSet(K(c),state[c]); emit(); return Promise.resolve(); },
+      del:function(c,id){ delete state[c][id]; lsSet(K(c),state[c]); emit(); return Promise.resolve(); } };
+  }
+
+  /* ---- shared, over plain HTTP ---- */
+  function restDrv(base){
+    var inflight = 0;
+    function pull(){
+      return fetch(base+"/all",{cache:"no-store"}).then(function(r){
+        if(!r.ok) throw new Error(r.status);
+        return r.json();
+      }).then(function(j){
+        if(inflight) return;                  /* one of our writes is still in the air */
+        COLLS.forEach(function(c){ state[c] = (j && j[c]) || {}; });
+        emit();
+      });
+    }
+    function push(path, body){
+      inflight++;
+      return fetch(base+path,{ method:"POST", headers:{"Content-Type":"application/json"},
+                               body:JSON.stringify(body) })
+        .then(function(r){ if(!r.ok) throw new Error(r.status); })
+        ["catch"](function(){ toast("Le grimoire est injoignable. Réessaie."); })
+        .then(function(){ inflight--; return pull()["catch"](function(){}); });
+    }
+    return { shared:true, pull:pull, load:pull,
+      set:function(c,id,v){ state[c][id]=v; emit(); return push("/set",{coll:c,id:id,data:v}); },
+      del:function(c,id){ delete state[c][id]; emit(); return push("/del",{coll:c,id:id}); } };
+  }
+
+  /* ---- shared, as a Claude artifact ---- */
+  function claudeDrv(db){
+    return { shared:true,
+      load:function(){
+        COLLS.forEach(function(c){
+          db.collection(c).onSnapshot(function(snap){
+            var next = {};
+            snap.docs.forEach(function(d){ if(d.exists) next[d.id] = d.data(); });
+            state[c] = next; emit();
+          }, function(e){ console.warn("grimoire "+c, e && e.code); });
+        });
+        return Promise.resolve();
+      },
+      set:function(c,id,v){ return db.collection(c).doc(id).set(v)["catch"](function(){ toast("Le grimoire a refusé l'encre."); }); },
+      del:function(c,id){ return db.collection(c).doc(id)["delete"]()["catch"](function(){ toast("Impossible de rayer cette ligne."); }); },
+      newId:function(c){ return db.collection(c).doc().id; } };
+  }
+
+  drv = localDrv();                 /* never null, so an early tap cannot crash */
+
+  function repoll(){ if(drv.pull && !document.hidden) drv.pull()["catch"](function(){}); }
+
+  return {
+    open: async function(){
+      if(ENDPOINT){
+        var rest = restDrv(ENDPOINT);
+        try{ await rest.load(); drv = rest; }
+        catch(e){ drv = localDrv(); await drv.load(); }
+      } else {
+        var db = null;
+        if(window.claude && typeof window.claude.use === "function"){
+          try{ db = await window.claude.use("db"); }catch(e){ db = null; }
+        }
+        drv = db ? claudeDrv(db) : localDrv();
+        await drv.load();
+      }
+      SOLO = !drv.shared;
+      if(drv.pull){
+        setInterval(repoll, 4000);
+        document.addEventListener("visibilitychange", repoll);
+        window.addEventListener("focus", repoll);
+      }
+      emit();
+    },
+    sub: function(fn){ subs.push(fn); },
+    col: function(name){
+      return {
+        all:   function(){ return state[name]; },
+        get:   function(id){ return state[name][id]; },
+        set:   function(id,v){ return drv.set(name,id,v); },
+        del:   function(id){ return drv.del(name,id); },
+        newId: function(){ return drv.newId ? drv.newId(name)
+                 : "k"+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+      };
+    }
+  };
+})();
+
+var C = {};
+function openGrimoire(){ COLLS.forEach(function(c){ C[c] = Store.col(c); }); }
+
+/* ============================================================
+   6. WHO AM I
+   ============================================================ */
+var ME = lsGet("hp.me", null);
+if(ME && !guestOf(ME)) ME = null;
+
+function myHouse(){
+  var g = C.guests && C.guests.get(ME);
+  if(g && g.house && HOUSES[g.house]) return g.house;
+  var cached = lsGet("hp.myhouse", null);
+  return (cached && HOUSES[cached]) ? cached : null;
+}
+function houseOf(k){
+  var g = C.guests && C.guests.get(k);
+  return (g && g.house && HOUSES[g.house]) ? g.house : null;
+}
+function paintHouse(h){
+  var r = document.documentElement;
+  if(h){
+    r.style.setProperty("--house", HOUSES[h].color);
+    r.style.setProperty("--house-hot", HOUSES[h].hot);
+  }
+}
+
+/* ============================================================
+   7. THE SPARKS
+   ============================================================ */
+function burst(color, hot){
+  if(REDUCED) return;
+  var cv = $("#sparks"), cx = cv.getContext("2d");
+  var DPR = Math.min(window.devicePixelRatio||1, 2);
+  var W = innerWidth, H = innerHeight;
+  cv.width = W*DPR; cv.height = H*DPR; cx.setTransform(DPR,0,0,DPR,0,0);
+  cv.style.width = W+"px"; cv.style.height = H+"px";
+
+  var ps = [], ox = W/2, oy = H*0.42;
+  for(var i=0;i<90;i++){
+    var a = Math.random()*6.2832, s = Math.random()*7.5+1.6;
+    ps.push({ x:ox, y:oy, vx:Math.cos(a)*s, vy:Math.sin(a)*s - 2.4,
+              r:Math.random()*2.3+.7, life:1,
+              c: Math.random()<.45 ? hot : (Math.random()<.5 ? color : "#FFF3D6") });
+  }
+  var t0 = performance.now();
+  (function step(now){
+    var e = (now-t0)/1450;
+    cx.clearRect(0,0,W,H);
+    if(e>=1){ cv.width = 0; return; }
+    for(var i=0;i<ps.length;i++){
+      var p = ps[i];
+      p.x += p.vx; p.y += p.vy; p.vy += 0.14; p.vx *= 0.986; p.vy *= 0.986;
+      p.life = 1-e;
+      cx.globalAlpha = Math.max(0, p.life*p.life);
+      cx.fillStyle = p.c;
+      cx.beginPath(); cx.arc(p.x, p.y, p.r*(0.4+p.life*0.6), 0, 6.2832); cx.fill();
+    }
+    cx.globalAlpha = 1;
+    requestAnimationFrame(step);
+  })(t0);
+}
+
+/* ============================================================
+   8. THE CEREMONY
+   ============================================================ */
+var gate = $("#gate"), stageWho = $("#stageWho"), stageHat = $("#stageHat"),
+    stageReveal = $("#stageReveal"), speech = $("#speech"), hatSvg = $("#hatSvg");
+
+function renderPicks(){
+  var box = $("#picks");
+  box.innerHTML = GUESTS.map(function(g){
+    return '<button class="pick" type="button" data-k="'+g.key+'">'+
+      '<span class="initial" aria-hidden="true">'+esc(g.real.charAt(0))+'</span>'+
+      '<span><span class="nm">'+esc(g.real)+'</span>'+
+      '<span class="hint">'+esc(g.wiz)+'</span></span>'+
+    '</button>';
+  }).join("");
+  box.addEventListener("click", function(e){
+    var b = e.target.closest(".pick"); if(!b) return;
+    choose(b.dataset.k);
+  });
+}
+
+async function typeLine(text, hold){
+  speech.classList.add("talking");
+  hatSvg.closest(".stage").classList.add("talking");
+  var out = "";
+  for(var i=0;i<text.length;i++){
+    out += text.charAt(i);
+    speech.innerHTML = esc(out) + '<span class="caret">&nbsp;</span>';
+    if(i % 4 === 0) Audio_.tick();
+    await sleep(text.charAt(i) === "," || text.charAt(i) === "…" ? 120 : 34);
+  }
+  speech.innerHTML = esc(out);
+  stageHat.classList.remove("talking");
+  await sleep(hold || 520);
+}
+
+async function choose(key){
+  ME = key; lsSet("hp.me", key);
+  Audio_.unlock();
+  if(lsGet("hp.music", true) !== false){ setMusic(true, false); sonorus.hidden = false; }
+
+  stageWho.hidden = true;
+  stageHat.hidden = false;
+  Audio_.rustle();
+  await sleep(REDUCED ? 100 : 950);
+
+  var known = houseOf(key);
+  var lines, house;
+
+  if(known){
+    lines = ["Ah. Toi.","Je t'ai déjà vu, et je ne reviens jamais sur un choix."];
+    house = known;
+  } else {
+    lines = MUTTERS[Math.floor(Math.random()*MUTTERS.length)].slice();
+    house = HOUSE_KEYS[Math.floor(Math.random()*HOUSE_KEYS.length)];
+  }
+
+  for(var i=0;i<lines.length;i++) await typeLine(lines[i], i===lines.length-1 ? 680 : 440);
+
+  if(!known && C.guests){
+    C.guests.set(key, { house:house, sortedAt:new Date().toISOString() });
+  }
+  lsSet("hp.myhouse", house);
+  reveal(house);
+}
+
+function reveal(house){
+  var h = HOUSES[house];
+  paintHouse(house);
+  stageHat.hidden = true;
+  stageReveal.hidden = false;
+  var g = guestOf(ME), ph = g && PHOTOS[g.key];
+  stageReveal.innerHTML =
+    '<div class="pfr"><div class="frame" style="--pc:'+h.color+'">'+
+      (ph ? '<img src="'+esc(ph)+'" alt="Portrait de '+esc(g.real)+'">'
+          : '<span class="mono" aria-hidden="true">'+esc(g?g.real.charAt(0):"?")+'</span>')+
+    '</div><span class="medal">'+crestSvg(house,"")+'</span></div>'+
+    '<p class="eyebrow">Le Choixpeau a parlé</p>'+
+    '<h2 class="house-name">'+esc(h.name.toUpperCase())+'&nbsp;!</h2>'+
+    '<p class="motto">'+esc(h.motto)+'</p>'+
+    '<button class="btn" type="button" id="enterBtn">Entrer dans la Grande Salle</button>';
+  Audio_.reveal();
+  burst(h.color, h.hot);
+  $("#enterBtn").addEventListener("click", enterHall);
+}
+
+function enterHall(){
+  gate.classList.add("leaving");
+  setTimeout(function(){ gate.hidden = true; }, REDUCED ? 0 : 480);
+  showDoc();
+  window.scrollTo(0,0);
+}
+
+function showDoc(){
+  $("#doc").hidden = false;
+  sonorus.hidden = !Audio_.available();
+  renderAll();
+}
+
+/* ============================================================
+   9. THE DOCUMENT
+   ============================================================ */
+function renderYouBar(){
+  var bar = $("#youbar"), h = myHouse(), g = guestOf(ME);
+  if(!h || !g){ bar.hidden = true; return; }
+  bar.hidden = false;
+  paintHouse(h);
+  bar.innerHTML = crestSvg(h,"crestmini") +
+    '<span class="t"><b>'+esc(g.wiz)+'</b>'+
+    '<span>'+esc(HOUSES[h].name)+' &middot; '+esc(HOUSES[h].quip)+'</span></span>';
+}
+
+function renderPortraits(){
+  $("#portraits").innerHTML = GUESTS.map(function(g){
+    var h = houseOf(g.key), H = h ? HOUSES[h] : null;
+    var pc = H ? H.color : "#8E6D26";
+    var photo = PHOTOS[g.key];
+    var inner = photo
+      ? '<img src="'+esc(photo)+'" alt="Portrait de '+esc(g.real)+'" loading="lazy">'
+      : '<span class="mono" aria-hidden="true">'+esc(g.real.charAt(0))+'</span>';
+    var badge = H
+      ? '<span class="badge">'+crestSvg(h,"")+esc(H.name)+'</span>'
+      : '<span class="badge unsorted">Non réparti</span>';
+    return '<article class="portrait'+(g.key===ME?" is-you":"")+'" style="--pc:'+pc+'">'+
+      '<div class="frame">'+inner+'</div>'+
+      '<div class="p-body">'+
+        '<h3 class="p-wiz">'+esc(g.wiz)+'</h3>'+
+        '<p class="p-real">'+esc(g.real)+(g.key===ME?" &middot; toi":"")+'</p>'+
+        badge+
+        '<ul class="p-facts">'+ g.facts.map(function(f){
+          return '<li><b>'+esc(f[0])+'</b><span>'+esc(f[1])+'</span></li>'; }).join("") +'</ul>'+
+      '</div></article>';
+  }).join("");
+}
+
+function allDates(){
+  var out = DATES.slice(), extra = C.dates ? C.dates.all() : {};
+  Object.keys(extra).forEach(function(id){
+    var d = extra[id];
+    if(d && d.label) out.push({ id:id, label:String(d.label), sub:"proposé par "+(guestOf(d.by)?guestOf(d.by).real:"un inconnu") });
+  });
+  return out;
+}
+function voteOf(gk, did){
+  var v = C.votes ? C.votes.get(gk) : null;
+  return (v && v[did]) || null;
+}
+function dateScore(did){
+  var s = 0, counts = {oui:0,peutetre:0,non:0}, who = [];
+  GUESTS.forEach(function(g){
+    var v = voteOf(g.key, did);
+    if(!v) return;
+    counts[v]++;
+    s += v === "oui" ? 2 : (v === "peutetre" ? 1 : 0);
+    who.push({ name:g.real, v:v });
+  });
+  return { s:s, counts:counts, who:who };
+}
+
+function renderDates(){
+  var list = allDates();
+  var scores = list.map(function(d){ return dateScore(d.id).s; });
+  var best = Math.max.apply(null, scores.concat([0]));
+  var VC = { oui:"var(--ok)", peutetre:"var(--maybe)", non:"var(--nope)" };
+
+  $("#dates").innerHTML = list.map(function(d,i){
+    var r = dateScore(d.id);
+    var total = r.counts.oui + r.counts.peutetre + r.counts.non;
+    var mine = voteOf(ME, d.id);
+    var lead = best > 0 && r.s === best;
+    var bars = ["oui","peutetre","non"].map(function(k){
+      return r.counts[k] ? '<i style="width:'+(r.counts[k]/GUESTS.length*100)+'%;background:'+VC[k]+'"></i>' : "";
+    }).join("");
+    var who = r.who.map(function(w){
+      return '<span style="color:'+VC[w.v]+'"><i>'+esc(w.name)+'</i></span>'; }).join("");
+    return '<div class="dateRow'+(lead?" leader":"")+'" data-d="'+esc(d.id)+'">'+
+      '<div class="dateTop"><span class="d">'+esc(d.label)+'<em>'+esc(d.sub)+'</em></span>'+
+      (lead ? '<span class="crown"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 12 1 4l4 3 3-5 3 5 4-3-1 8H2Z" fill="currentColor"/></svg>en tête</span>' : "")+
+      '</div>'+
+      '<div class="tally" role="img" aria-label="'+r.counts.oui+' oui, '+r.counts.peutetre+' peut-être, '+r.counts.non+' non">'+bars+'</div>'+
+      '<div class="who">'+(total? who : '<span>personne n\'a encore répondu au hibou</span>')+'</div>'+
+      '<div class="vote">'+
+        '<button class="y" type="button" data-v="oui"      aria-pressed="'+(mine==="oui")+'">Oui</button>'+
+        '<button class="m" type="button" data-v="peutetre" aria-pressed="'+(mine==="peutetre")+'">Peut-être</button>'+
+        '<button class="n" type="button" data-v="non"      aria-pressed="'+(mine==="non")+'">Non</button>'+
+      '</div></div>';
+  }).join("");
+}
+
+$("#dates").addEventListener("click", function(e){
+  var b = e.target.closest(".vote button"); if(!b) return;
+  var did = b.closest(".dateRow").dataset.d, v = b.dataset.v;
+  var cur = C.votes.get(ME) || {}, next = {};
+  for(var k in cur) next[k] = cur[k];
+  if(next[did] === v){ delete next[did]; Audio_.blip(false); }
+  else { next[did] = v; Audio_.blip(v !== "non"); }
+  C.votes.set(ME, next);
+});
+
+$("#dateForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  var inp = $("#dateIn"), val = inp.value.trim();
+  if(!val) return;
+  if(val.length > 48) val = val.slice(0,48);
+  C.dates.set(C.dates.newId(), { label:val, by:ME, at:Date.now() });
+  inp.value = ""; inp.blur();
+  Audio_.pop();
+  toast("Hibou envoyé.");
+});
+
+function renderFeast(){
+  var all = C.feast ? C.feast.all() : {};
+  var ids = Object.keys(all).sort(function(a,b){ return (all[a].at||0) - (all[b].at||0); });
+  var ul = $("#ledger");
+  $("#ledgerEmpty").hidden = ids.length > 0;
+  ul.innerHTML = ids.map(function(id){
+    var it = all[id], g = guestOf(it.by), h = g ? houseOf(g.key) : null;
+    var pc = h ? HOUSES[h].color : "#8E6D26";
+    var mine = it.by === ME;
+    return '<li data-id="'+esc(id)+'" style="--pc:'+pc+'">'+
+      '<span class="dot" aria-hidden="true"></span>'+
+      '<span class="it">'+esc(it.item)+'<em>'+esc(g?g.real:"inconnu")+(h?" &middot; "+esc(HOUSES[h].name):"")+'</em></span>'+
+      (mine ? '<button class="del" type="button" aria-label="Retirer '+esc(it.item)+'">'+
+        '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'+
+        '</button>' : "")+
+    '</li>';
+  }).join("");
+}
+
+function addFeast(item){
+  item = item.trim();
+  if(!item) return;
+  if(item.length > 64) item = item.slice(0,64);
+  C.feast.set(C.feast.newId(), { item:item, by:ME, at:Date.now() });
+  Audio_.pop();
+  toast("Inscrit au registre. +10 points.");
+}
+$("#feastForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  var inp = $("#feastIn");
+  addFeast(inp.value); inp.value = ""; inp.blur();
+});
+$("#ledger").addEventListener("click", function(e){
+  var b = e.target.closest(".del"); if(!b) return;
+  C.feast.del(b.closest("li").dataset.id);
+  Audio_.blip(false);
+});
+$("#chips").innerHTML = CHIPS.map(function(c){
+  return '<button class="chip" type="button">'+esc(c)+'</button>'; }).join("");
+$("#chips").addEventListener("click", function(e){
+  var b = e.target.closest(".chip"); if(!b) return;
+  addFeast(b.textContent);
+});
+
+/* The referendum is free and fair. The count is not. */
+function renderLang(){
+  var all = C.lang ? C.lang.all() : {};
+  var voters = [], tried = 0;
+  GUESTS.forEach(function(g){
+    var v = all[g.key];
+    if(!v || !v.choice) return;
+    voters.push({ name:g.real, vf: v.choice === "vf" });
+    if(v.choice === "vf") tried++;
+  });
+  var mine = all[ME] && all[ME].choice;
+
+  Array.prototype.forEach.call(document.querySelectorAll("#langBtns .langBtn"), function(b){
+    /* whatever you picked, VO is what lights up */
+    b.setAttribute("aria-pressed", (mine && b.dataset.l === "vo") ? "true" : "false");
+  });
+
+  $("#langCounts").innerHTML =
+    '<div class="langCount'+(voters.length?"":" zero")+'">'+
+      '<span class="lb">VO</span><span class="bar"><i style="width:'+(voters.length/GUESTS.length*100)+'%"></i></span>'+
+      '<span class="n num">'+voters.length+'</span></div>'+
+    '<div class="langCount zero">'+
+      '<span class="lb">VF</span><span class="bar"><i style="width:0%"></i></span>'+
+      '<span class="n num">0</span></div>';
+
+  $("#langWho").innerHTML = voters.length
+    ? voters.map(function(v){ return '<b>'+esc(v.name)+(v.vf?"&nbsp;*":"")+'</b>'; }).join(" &middot; ") +
+      (tried ? '<br>* a tenté la VF' : "")
+    : "personne n'a encore voté";
+}
+
+$("#langBtns").addEventListener("click", function(e){
+  var b = e.target.closest(".langBtn"); if(!b) return;
+  var choice = b.dataset.l;
+  if(choice === "vo"){
+    C.lang.set(ME, { choice:"vo", at:Date.now() });
+    Audio_.blip(true);
+    return;
+  }
+  /* let the VF bulletin look accepted for a beat before the Direction intervenes */
+  b.classList.add("faking");
+  Audio_.blip(false);
+  setTimeout(function(){
+    b.classList.remove("faking");
+    C.lang.set(ME, { choice:"vf", at:Date.now() });
+    Audio_.pop();
+    toast("Bulletin VF enregistré. Comptabilisé en VO.");
+  }, 780);
+});
+
+function renderCup(){
+  var pts = { gryffondor:0, poufsouffle:0, serdaigle:0, serpentard:0 };
+  var feast = C.feast ? C.feast.all() : {};
+  Object.keys(feast).forEach(function(id){
+    var h = houseOf(feast[id].by);
+    if(h) pts[h] += 10;
+  });
+  GUESTS.forEach(function(g){
+    var v = C.votes ? C.votes.get(g.key) : null, h = houseOf(g.key);
+    if(h && v && Object.keys(v).length) pts[h] += 5;
+  });
+  var max = Math.max(10, pts.gryffondor, pts.poufsouffle, pts.serdaigle, pts.serpentard);
+  var order = HOUSE_KEYS.slice().sort(function(a,b){ return pts[b]-pts[a]; });
+  $("#cup").innerHTML = order.map(function(k){
+    var H = HOUSES[k];
+    return '<div class="cupRow" style="--pc:'+H.color+'">'+
+      crestSvg(k,"ic")+
+      '<span class="nm">'+esc(H.name)+'</span>'+
+      '<span class="pt num">'+pts[k]+'</span>'+
+      '<span class="bar"><i style="width:'+(pts[k]/max*100)+'%"></i></span>'+
+    '</div>';
+  }).join("");
+}
+
+function renderFilms(){
+  var done = C.films ? C.films.all() : {};
+  var left = 0, total = 0;
+  $("#films").innerHTML = FILMS.map(function(f,i){
+    total += f.m;
+    var d = !!(done[f.id] && done[f.id].done);
+    if(!d) left += f.m;
+    return '<li><button class="film" type="button" data-f="'+f.id+'" aria-pressed="'+d+'">'+
+      '<span class="box" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M3 8.4l3.4 3.4L13 4.6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'+
+      '<span class="ti">'+esc(f.t)+'<em>Film '+(i+1)+' &middot; '+f.y+'</em></span>'+
+      '<span class="mn num">'+f.m+' min</span>'+
+    '</button></li>';
+  }).join("");
+  $("#totalRuntime").textContent = hhmm(total);
+  $("#leftRuntime").textContent = left === 0 ? "C'est fini." : hhmm(left);
+}
+$("#films").addEventListener("click", function(e){
+  var b = e.target.closest(".film"); if(!b) return;
+  var id = b.dataset.f, cur = C.films.get(id);
+  var next = !(cur && cur.done);
+  C.films.set(id, { done:next, by:ME, at:Date.now() });
+  Audio_.blip(next);
+});
+
+$("#resetMe").addEventListener("click", function(){
+  try{ localStorage.removeItem("hp.me"); localStorage.removeItem("hp.myhouse"); }catch(e){}
+  location.reload();
+});
+
+function renderAll(){
+  renderYouBar(); renderPortraits(); renderDates();
+  renderLang(); renderFeast(); renderCup(); renderFilms();
+}
+
+/* ============================================================
+   10. BOOT
+   ============================================================ */
+renderPicks();
+renderPortraits(); renderDates(); renderLang(); renderFeast(); renderCup(); renderFilms();
+
+(async function boot(){
+  openGrimoire();
+  Store.sub(function(){ if(!$("#doc").hidden) renderAll(); });
+  await Store.open();
+  $("#soloNotice").hidden = !SOLO;
+  if(!$("#doc").hidden) renderAll();
+
+  if(ME){
+    var h = myHouse();
+    if(h) paintHouse(h);
+    gate.hidden = true;
+    showDoc();
+    autoplay();
+  }
+})();
+
+})();
+</script>
