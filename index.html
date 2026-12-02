@@ -395,6 +395,19 @@ section{padding:var(--s8) 0 0}
   position:absolute;top:8px;right:9px;width:15px;height:15px;color:var(--gold);
   opacity:0;transform:scale(.4);transition:opacity .2s var(--ease-out),transform .28s var(--ease-out)}
 .langBtn[aria-pressed="true"] .tick,.langBtn.faking .tick{opacity:1;transform:none}
+.flyTick{
+  position:fixed;z-index:60;pointer-events:none;color:var(--gold-hot);
+  filter:drop-shadow(0 0 11px rgba(255,217,121,.9)) drop-shadow(0 0 26px rgba(232,178,58,.45));
+}
+.flyTick svg{width:100%;height:100%;display:block}
+.spark{
+  position:fixed;z-index:59;pointer-events:none;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;
+  border-radius:50%;background:radial-gradient(circle,#FFF6E2 0%,#FFD979 42%,rgba(232,178,58,0) 72%);
+}
+@keyframes landPulse{0%{transform:none}36%{transform:scale(1.05)}100%{transform:none}}
+.langBtn.landed{animation:landPulse .44s var(--ease-out)}
+@media (prefers-reduced-motion:reduce){.langBtn.landed{animation:none}}
+
 .langCount{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:var(--s3);margin-top:var(--s4)}
 .langCount .lb{font-family:"IM Fell English SC",Georgia,serif;font-size:15px}
 .langCount .bar{height:7px;border-radius:999px;background:rgba(145,150,173,.13);overflow:hidden}
@@ -1107,6 +1120,20 @@ var Audio_ = (function(){
       [64,71,76,83,88].forEach(function(m,i){ bell(t + i*0.085, m, 2.4, 0.2, sfxGain); });
       bell(t+0.55, 95, 2.8, 0.1, sfxGain);
     },
+    swoosh:function(){
+      if(!init()) return; resume();
+      var t = ctx.currentTime, len = Math.floor(ctx.sampleRate*0.72);
+      var b = ctx.createBuffer(1,len,ctx.sampleRate), d = b.getChannelData(0);
+      for(var i=0;i<len;i++) d[i] = (Math.random()*2-1)*Math.sin(Math.PI*(i/len));
+      var s = ctx.createBufferSource(); s.buffer = b;
+      var bp = ctx.createBiquadFilter(); bp.type="bandpass"; bp.Q.value = 5;
+      bp.frequency.setValueAtTime(520,t); bp.frequency.exponentialRampToValueAtTime(3400,t+0.52);
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.linearRampToValueAtTime(0.075,t+0.12);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+0.72);
+      s.connect(bp); bp.connect(g); g.connect(sfxGain); s.start(t);
+    },
     pop:function(){
       if(!init()) return; resume();
       var t = ctx.currentTime;
@@ -1585,8 +1612,74 @@ $("#chips").addEventListener("click", function(e){
   addFeast(b.textContent);
 });
 
+/* ---- the Direction relocating a ballot, visibly ---- */
+var TICK_SVG = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.4l3.4 3.4L13 4.6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var langBusy = false;
+
+function spark(x, y, dx, dy, ms){
+  var d = document.createElement("span");
+  d.className = "spark";
+  d.style.left = x+"px"; d.style.top = y+"px";
+  document.body.appendChild(d);
+  var an = d.animate(
+    [{ transform:"translate(0,0) scale(1)",  opacity:.95 },
+     { transform:"translate("+dx+"px,"+dy+"px) scale(.25)", opacity:0 }],
+    { duration: ms, easing:"cubic-bezier(.23,1,.32,1)", fill:"forwards" });
+  an.onfinish = function(){ d.remove(); };
+}
+
+function flyTick(fromBtn, toBtn, land){
+  var from = fromBtn.querySelector(".tick").getBoundingClientRect();
+  var to   = toBtn.querySelector(".tick").getBoundingClientRect();
+
+  if(REDUCED || !document.body.animate){ land(); return; }
+
+  var fly = document.createElement("div");
+  fly.className = "flyTick";
+  fly.innerHTML = TICK_SVG;
+  fly.style.cssText += "left:"+from.left+"px;top:"+from.top+"px;width:"+
+                       from.width+"px;height:"+from.height+"px";
+  document.body.appendChild(fly);
+
+  var dx = to.left - from.left, dy = to.top - from.top;
+  var lift = -Math.max(54, Math.abs(dx) * 0.3);        /* arc over the gap, not over the page */
+
+  Audio_.swoosh();
+  var anim = fly.animate([
+    { transform:"translate(0,0) scale(1) rotate(0deg)",                                        offset:0 },
+    { transform:"translate("+(dx*.18)+"px,"+(lift*.86)+"px) scale(2.1) rotate(-130deg)",       offset:.3 },
+    { transform:"translate("+(dx*.56)+"px,"+lift+"px) scale(2.35) rotate(-250deg)",            offset:.56 },
+    { transform:"translate("+dx+"px,"+dy+"px) scale(1) rotate(-360deg)",                       offset:1 }
+  ], { duration: 760, easing:"cubic-bezier(.42,.02,.28,1)", fill:"forwards" });
+
+  /* a trail of gold, sampled off the real position */
+  var t0 = performance.now(), last = 0;
+  (function trail(now){
+    if(now - t0 > 740) return;
+    if(now - last > 24){
+      last = now;
+      var r = fly.getBoundingClientRect();
+      spark(r.left + r.width/2, r.top + r.height/2,
+            (Math.random()*16-8), (Math.random()*16-4), 460);
+    }
+    requestAnimationFrame(trail);
+  })(t0);
+
+  anim.onfinish = function(){
+    fly.remove();
+    /* it lands, and the landing throws off sparks */
+    var cx = to.left + to.width/2, cy = to.top + to.height/2;
+    for(var i=0;i<14;i++){
+      var a = (i/14)*6.2832 + Math.random()*.4, r = 26 + Math.random()*30;
+      spark(cx, cy, Math.cos(a)*r, Math.sin(a)*r, 620);
+    }
+    land();
+  };
+}
+
 /* The referendum is free and fair. The count is not. */
 function renderLang(){
+  if(langBusy) return;
   var all = C.lang ? C.lang.all() : {};
   var voters = [], tried = 0;
   GUESTS.forEach(function(g){
@@ -1618,21 +1711,33 @@ function renderLang(){
 
 $("#langBtns").addEventListener("click", function(e){
   var b = e.target.closest(".langBtn"); if(!b) return;
-  var choice = b.dataset.l;
-  if(choice === "vo"){
+  if(langBusy) return;
+  var vo = $('#langBtns .langBtn[data-l="vo"]');
+
+  if(b.dataset.l === "vo"){
     C.lang.set(ME, { choice:"vo", at:Date.now() });
     Audio_.blip(true);
     return;
   }
-  /* let the VF bulletin look accepted for a beat before the Direction intervenes */
+
+  /* The ballot is accepted, briefly and sincerely. */
+  langBusy = true;
   b.classList.add("faking");
+  vo.setAttribute("aria-pressed","false");
   Audio_.blip(false);
+
   setTimeout(function(){
-    b.classList.remove("faking");
-    C.lang.set(ME, { choice:"vf", at:Date.now() });
-    Audio_.pop();
-    toast("Bulletin VF enregistré. Comptabilisé en VO.");
-  }, 780);
+    b.classList.remove("faking");          /* VF lets go of it */
+    flyTick(b, vo, function(){
+      langBusy = false;
+      vo.classList.add("landed");
+      setTimeout(function(){ vo.classList.remove("landed"); }, 460);
+      C.lang.set(ME, { choice:"vf", at:Date.now() });
+      renderLang();
+      Audio_.pop();
+      toast("Bulletin VF enregistré. Comptabilisé en VO.");
+    });
+  }, 560);
 });
 
 function renderCup(){
