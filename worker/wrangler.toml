@@ -5,4 +5,4 @@ compatibility_date = "2026-01-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "poudlard"
-database_id = "PASTE_AFTER_d1_create"
+database_id = "141a41e2-15af-4f03-94a1-e52b7c8bc84a"

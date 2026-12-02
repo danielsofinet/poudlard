@@ -1193,7 +1193,7 @@ function autoplay(){
      2. claude.use("db") - when the page runs as a Claude artifact
      3. localStorage     - solo mode, and the page says so out loud
    ============================================================ */
-var ENDPOINT = "";                 /* set once the data endpoint exists */
+var ENDPOINT = "https://poudlard.daniel-sofinet.workers.dev";
 var COLLS = ["guests","votes","dates","feast","films","lang"];
 var SOLO = true;
 
@@ -1261,16 +1261,22 @@ var Store = (function(){
 
   return {
     open: async function(){
-      if(ENDPOINT){
+      /* Inside a Claude artifact the sandbox blocks outside requests, so the
+         artifact's own store has to come first. The GitHub Pages copy finds
+         no window.claude and falls through to the Worker. */
+      var db = null;
+      if(window.claude && typeof window.claude.use === "function"){
+        try{ db = await window.claude.use("db"); }catch(e){ db = null; }
+      }
+      if(db){
+        drv = claudeDrv(db);
+        await drv.load();
+      } else if(ENDPOINT){
         var rest = restDrv(ENDPOINT);
         try{ await rest.load(); drv = rest; }
         catch(e){ drv = localDrv(); await drv.load(); }
       } else {
-        var db = null;
-        if(window.claude && typeof window.claude.use === "function"){
-          try{ db = await window.claude.use("db"); }catch(e){ db = null; }
-        }
-        drv = db ? claudeDrv(db) : localDrv();
+        drv = localDrv();
         await drv.load();
       }
       SOLO = !drv.shared;
