@@ -885,6 +885,8 @@ var MUTTERS = [
    ============================================================ */
 var $  = function(s,r){ return (r||document).querySelector(s); };
 var REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var IS_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) ||
+             (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 function esc(s){ return String(s).replace(/[&<>"']/g, function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
@@ -970,7 +972,7 @@ function hhmm(min){ return Math.floor(min/60)+" h "+String(min%60).padStart(2,"0
    ============================================================ */
 var Audio_ = (function(){
   var ctx=null, bus=null, musicGain=null, sfxGain=null, wet=null;
-  var playing=false, timer=null, nextAt=0, onState=null;
+  var playing=false, timer=null, nextAt=0, onState=null, wanted=false;
 
   var E = 0.263;                       // one eighth note, seconds
   var R = 0;                           // rest marker
@@ -1050,16 +1052,25 @@ var Audio_ = (function(){
 
   function pump(){
     if(!playing) return;
+    if(ctx.state !== "running"){ timer = setTimeout(pump, 400); return; }
     while(nextAt < ctx.currentTime + LOOP*0.6){ scheduleLoop(nextAt); nextAt += LOOP; }
     timer = setTimeout(pump, 1800);
+  }
+
+  function playbackCategory(){
+    try{ if(navigator.audioSession) navigator.audioSession.type = "playback"; }catch(e){}
   }
 
   function init(){
     if(ctx) return true;
     var AC = window.AudioContext || window.webkitAudioContext;
     if(!AC) return false;
+    playbackCategory();                       /* before the context exists */
     try{ ctx = new AC(); }catch(e){ return false; }
-    ctx.onstatechange = function(){ if(onState) onState(); };
+    ctx.onstatechange = function(){
+      if(ctx.state === "running" && wanted) begin();
+      if(onState) onState();
+    };
     bus = ctx.createGain(); bus.gain.value = 1; bus.connect(ctx.destination);
     musicGain = ctx.createGain(); musicGain.gain.value = 0;
     sfxGain   = ctx.createGain(); sfxGain.gain.value = 0.9;
@@ -1070,27 +1081,44 @@ var Audio_ = (function(){
     return true;
   }
 
-  function resume(){ if(ctx && ctx.state === "suspended") ctx.resume(); }
+  function resume(){
+    if(!ctx) return;
+    playbackCategory();
+    if(ctx.state === "suspended") ctx.resume();
+    try{                                      /* iOS wants a real sound played */
+      var b = ctx.createBuffer(1, 1, 22050);
+      var src = ctx.createBufferSource();
+      src.buffer = b; src.connect(ctx.destination); src.start(0);
+    }catch(e){}
+  }
+
+  /* Never schedule against a frozen clock: a suspended context keeps
+     currentTime at a standstill while pump() ticks on in real time. */
+  function begin(){
+    if(playing || !ctx || ctx.state !== "running") return;
+    playing = true;
+    nextAt = ctx.currentTime + 0.12;
+    musicGain.gain.cancelScheduledValues(ctx.currentTime);
+    musicGain.gain.setValueAtTime(0.0001, ctx.currentTime);
+    musicGain.gain.linearRampToValueAtTime(0.9, ctx.currentTime + 1.6);
+    pump();
+  }
 
   return {
     available:function(){ return !!(window.AudioContext||window.webkitAudioContext); },
     running:function(){ return !!(ctx && ctx.state === "running" && playing); },
     onState:function(fn){ onState = fn; },
     unlock:function(){ if(init()) resume(); },
-    isOn:function(){ return playing; },
+    isOn:function(){ return !!(ctx && ctx.state === "running" && playing); },
     start:function(){
       if(!init()) return false;
+      wanted = true;
       resume();
-      if(playing) return true;
-      playing = true;
-      nextAt = ctx.currentTime + 0.12;
-      musicGain.gain.cancelScheduledValues(ctx.currentTime);
-      musicGain.gain.setValueAtTime(0.0001, ctx.currentTime);
-      musicGain.gain.linearRampToValueAtTime(0.9, ctx.currentTime + 1.6);
-      pump();
+      begin();                 /* a no-op until the context is really running */
       return true;
     },
     stop:function(){
+      wanted = false;
       if(!ctx || !playing) return;
       playing = false; clearTimeout(timer);
       musicGain.gain.cancelScheduledValues(ctx.currentTime);
@@ -1450,11 +1478,25 @@ function reveal(house){
   $("#enterBtn").addEventListener("click", enterHall);
 }
 
+/* Before iOS 16.4 there is no audioSession API, so the hardware mute switch
+   silences Web Audio no matter what we do. Say so once, rather than let it
+   look broken. Newer iOS honours "playback" and needs no warning. */
+function silentSwitchHint(){
+  if(!IS_IOS || navigator.audioSession) return;
+  if(lsGet("hp.hint", false) || lsGet("hp.music", true) === false) return;
+  setTimeout(function(){
+    if(!Audio_.isOn()) return;            /* not started yet; a later tap will */
+    lsSet("hp.hint", true);
+    toast("Pas de son ? Le petit interrupteur sur la tranche de l'iPhone coupe la musique des sites web.");
+  }, 3200);
+}
+
 function enterHall(){
   gate.classList.add("leaving");
   setTimeout(function(){ gate.hidden = true; }, REDUCED ? 0 : 480);
   showDoc();
   window.scrollTo(0,0);
+  silentSwitchHint();
 }
 
 function showDoc(){
